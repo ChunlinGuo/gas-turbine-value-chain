@@ -1,0 +1,1158 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI 数据中心电源产业链图谱</title>
+<style>
+/* 燃机产业图谱/assets/styles.css
+ * P6 视觉打磨版 v2.0 — 完整 design tokens 体系
+ * 基础栈：CSS variables + system font + 8pt grid
+ */
+
+/* ============ ① 设计 tokens ============ */
+:root {
+  /* — 4 电源色（主+浅+深三阶）— */
+  --gt-50:  #ECFDF5;  --gt-100: #D1FAE5;  --gt-500: #10B981;  --gt-600: #059669;  --gt-700: #047857;
+  --rec-50: #EFF6FF;  --rec-100: #DBEAFE; --rec-500: #3B82F6; --rec-600: #2563EB; --rec-700: #1D4ED8;
+  --sofc-50:#F5F3FF;  --sofc-100:#EDE9FE; --sofc-500:#8B5CF6; --sofc-600:#7C3AED; --sofc-700:#6D28D9;
+  --dsl-50: #FFFBEB;  --dsl-100: #FEF3C7; --dsl-500: #F59E0B; --dsl-600: #D97706; --dsl-700: #B45309;
+
+  /* — 兼容旧变量（避免破坏现有引用）— */
+  --color-gas-turbine:  var(--gt-500);
+  --color-reciprocating:var(--rec-500);
+  --color-sofc:         var(--sofc-500);
+  --color-diesel:       var(--dsl-500);
+  --color-upstream:     var(--rec-500);
+  --color-center:       var(--gt-500);
+  --color-downstream:   var(--dsl-500);
+
+  /* — 9 阶中性色（slate）— */
+  --gray-50:  #F8FAFC;
+  --gray-100: #F1F5F9;
+  --gray-200: #E2E8F0;
+  --gray-300: #CBD5E1;
+  --gray-400: #94A3B8;
+  --gray-500: #64748B;
+  --gray-600: #475569;
+  --gray-700: #334155;
+  --gray-800: #1E293B;
+  --gray-900: #0F172A;
+
+  /* — 兼容旧变量 — */
+  --color-text:    var(--gray-800);
+  --color-muted:   var(--gray-500);
+  --color-border:  var(--gray-200);
+  --color-bg:      #ffffff;
+  --color-bg-soft: var(--gray-50);
+  --color-bg-info: #F0F9FF;
+
+  /* — 语义色 — */
+  --success: #10B981;
+  --warning: #F59E0B;
+  --danger:  #EF4444;
+  --info:    #3B82F6;
+
+  /* — type scale — */
+  --text-xs:   11px;
+  --text-sm:   12px;
+  --text-base: 14px;
+  --text-md:   15px;
+  --text-lg:   17px;
+  --text-xl:   20px;
+  --text-2xl:  24px;
+  --text-3xl:  30px;
+  --text-4xl:  36px;
+
+  /* — spacing scale (8pt grid)— */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10:40px;
+  --space-12:48px;
+  --space-16:64px;
+
+  /* — radius scale — */
+  --radius-sm:  4px;
+  --radius-md:  8px;
+  --radius-lg:  12px;
+  --radius-xl:  16px;
+  --radius-2xl: 20px;
+  --radius-full:9999px;
+
+  /* — elevation (shadow) — */
+  --shadow-xs: 0 1px 2px 0 rgba(15, 23, 42, 0.04);
+  --shadow-sm: 0 1px 3px 0 rgba(15, 23, 42, 0.08), 0 1px 2px -1px rgba(15, 23, 42, 0.04);
+  --shadow-md: 0 4px 8px -2px rgba(15, 23, 42, 0.10), 0 2px 4px -2px rgba(15, 23, 42, 0.06);
+  --shadow-lg: 0 12px 20px -4px rgba(15, 23, 42, 0.12), 0 4px 8px -4px rgba(15, 23, 42, 0.06);
+  --shadow-xl: 0 24px 40px -8px rgba(15, 23, 42, 0.18), 0 8px 16px -8px rgba(15, 23, 42, 0.08);
+
+  /* — transition — */
+  --ease:        cubic-bezier(0.4, 0, 0.2, 1);
+  --ease-out:    cubic-bezier(0, 0, 0.2, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --t-fast:  150ms var(--ease);
+  --t-base:  200ms var(--ease);
+  --t-slow:  300ms var(--ease);
+
+  /* — font stack（屏幕优先 sans-serif）— */
+  --font-sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei",
+               "Hiragino Sans GB", "Helvetica Neue", "Source Han Sans SC", "Noto Sans CJK SC",
+               Arial, sans-serif;
+  --font-mono: "SF Mono", "JetBrains Mono", "Cascadia Code", Consolas, "Roboto Mono", monospace;
+  --font-display: var(--font-sans);   /* 大标题与正文同栈，靠 weight + size 拉层级 */
+
+  /* — z-index — */
+  --z-base:    1;
+  --z-dropdown:10;
+  --z-sticky:  20;
+  --z-overlay: 30;
+  --z-modal:   40;
+  --z-toast:   50;
+}
+
+/* ============ ② reset & base ============ */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { font-size: var(--text-base); -webkit-text-size-adjust: 100%; }
+
+body {
+  font-family: var(--font-sans);
+  color: var(--gray-800);
+  background:
+    radial-gradient(1200px 600px at 50% -200px, rgba(16, 185, 129, 0.04), transparent 60%),
+    radial-gradient(1000px 500px at 100% 0%, rgba(59, 130, 246, 0.03), transparent 60%),
+    var(--color-bg);
+  line-height: 1.65;
+  font-size: var(--text-base);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  font-feature-settings: "tnum" 1, "lnum" 1;   /* 等宽数字 */
+}
+
+a { color: var(--rec-600); text-decoration: none; transition: color var(--t-fast); }
+a:hover { color: var(--rec-700); }
+
+::selection { background: var(--gt-100); color: var(--gt-700); }
+
+/* ============ ③ layout container ============ */
+.container {
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: var(--space-8) var(--space-6) var(--space-12);
+  animation: page-fade-in 240ms var(--ease-out);
+}
+
+@keyframes page-fade-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ============ ④ typography ============ */
+h1, h2, h3, h4 {
+  font-family: var(--font-display);
+  color: var(--gray-900);
+  letter-spacing: -0.01em;
+  line-height: 1.3;
+}
+h1 { font-size: var(--text-3xl); font-weight: 800; margin-bottom: var(--space-2); letter-spacing: -0.03em; }
+h2 { font-size: var(--text-xl); font-weight: 700; margin: var(--space-8) 0 var(--space-4); letter-spacing: -0.015em; }
+h3 { font-size: var(--text-lg); font-weight: 700; margin: var(--space-4) 0 var(--space-2); letter-spacing: -0.01em; }
+h4 { font-size: var(--text-base); font-weight: 600; }
+
+p  { font-size: var(--text-base); color: var(--gray-700); }
+.subtitle {
+  color: var(--gray-500);
+  font-size: var(--text-md);
+  margin-bottom: var(--space-8);
+  line-height: 1.6;
+}
+
+/* 数字增强（用于 KPI 大数字）*/
+.num {
+  font-family: var(--font-display);
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+/* ============ ⑤ Hero（首页用）============ */
+.hero {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: end;
+  gap: var(--space-6);
+  padding: var(--space-2) 0 var(--space-8);
+  border-bottom: 1px solid var(--gray-200);
+  margin-bottom: var(--space-8);
+}
+.hero-badges { display: flex; gap: var(--space-2); flex-wrap: wrap; margin-top: var(--space-3); }
+.hero-badge {
+  display: inline-flex; align-items: center; gap: var(--space-1);
+  padding: 4px 10px;
+  background: var(--gray-100);
+  color: var(--gray-700);
+  border-radius: var(--radius-full);
+  font-size: var(--text-sm);
+  font-weight: 500;
+}
+.hero-badge .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--gt-500); }
+.hero-meta {
+  text-align: right;
+  font-size: var(--text-sm);
+  color: var(--gray-500);
+  line-height: 1.6;
+}
+
+/* ============ ⑥ KPI tile ============ */
+.kpi-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--space-4);
+  margin: var(--space-6) 0 var(--space-8);
+}
+.kpi-tile {
+  position: relative;
+  border: 1px solid var(--gray-200);
+  border-radius: var(--radius-lg);
+  padding: var(--space-5) var(--space-5) var(--space-4);
+  background: #fff;
+  box-shadow: var(--shadow-xs);
+  transition: transform var(--t-base), box-shadow var(--t-base), border-color var(--t-base);
+  overflow: hidden;
+}
+.kpi-tile::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 3px;
+  background: var(--accent, var(--gray-300));
+  opacity: 0.85;
+}
+.kpi-tile:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+  border-color: var(--gray-300);
+}
+.kpi-tile.gt     { --accent: var(--gt-500); }
+.kpi-tile.rec    { --accent: var(--rec-500); }
+.kpi-tile.sofc   { --accent: var(--sofc-500); }
+.kpi-tile.diesel { --accent: var(--dsl-500); }
+
+.kpi-tile h3 {
+  font-size: var(--text-md);
+  font-weight: 600;
+  margin: 0 0 var(--space-3);
+  color: var(--gray-900);
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.kpi-tile h3::before {
+  content: "";
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent);
+}
+.kpi-tile .lines {
+  font-size: var(--text-sm);
+  color: var(--gray-600);
+  line-height: 1.7;
+}
+.kpi-tile .lines strong {
+  color: var(--gray-900);
+  font-weight: 600;
+}
+
+/* ============ ⑦ 4 卡片宫格 ============ */
+.cards-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: var(--space-5);
+  margin: var(--space-6) 0;
+}
+.power-card {
+  --accent: var(--gray-400);
+  position: relative;
+  display: block;
+  border: 1px solid var(--gray-200);
+  border-radius: var(--radius-xl);
+  padding: var(--space-6);
+  cursor: pointer;
+  transition: transform var(--t-base), box-shadow var(--t-base), border-color var(--t-base);
+  text-decoration: none;
+  color: inherit;
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--accent) 5%, #fff) 0%,
+    #fff 60%
+  );
+  overflow: hidden;
+}
+.power-card::after {
+  content: "";
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 4px;
+  background: var(--accent);
+}
+.power-card:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--shadow-lg);
+  border-color: color-mix(in srgb, var(--accent) 50%, var(--gray-200));
+}
+.power-card.gt     { --accent: var(--gt-500); }
+.power-card.rec    { --accent: var(--rec-500); }
+.power-card.sofc   { --accent: var(--sofc-500); }
+.power-card.diesel { --accent: var(--dsl-500); }
+
+.power-card h3 {
+  font-size: var(--text-xl);
+  font-weight: 600;
+  margin: 0 0 var(--space-2);
+  color: var(--gray-900);
+}
+.power-card .desc {
+  font-size: var(--text-sm);
+  color: var(--gray-600);
+  line-height: 1.6;
+  min-height: 2.6em;
+}
+.power-card .meta {
+  margin-top: var(--space-4);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: var(--text-sm);
+  color: var(--gray-700);
+}
+.power-card .arrow {
+  display: inline-flex; align-items: center; gap: 4px;
+  color: var(--accent);
+  font-weight: 600;
+  transition: transform var(--t-base);
+}
+.power-card:hover .arrow { transform: translateX(4px); }
+
+/* 国产参与度 dots —— 实心 + 空心更精致 */
+.dots { display: inline-flex; gap: 3px; align-items: center; }
+.dots .d {
+  width: 8px; height: 8px; border-radius: 50%;
+  background: var(--gray-200);
+  transition: background var(--t-fast);
+}
+.dots .d.on { background: var(--accent, var(--gt-500)); }
+
+/* ============ ⑧ 折叠区块 ============ */
+details.collapsible {
+  border: 1px solid var(--gray-200);
+  border-radius: var(--radius-lg);
+  padding: var(--space-4) var(--space-5);
+  margin: var(--space-4) 0;
+  background: #fff;
+  transition: border-color var(--t-fast), box-shadow var(--t-fast);
+}
+details.collapsible[open] {
+  border-color: var(--gray-300);
+  box-shadow: var(--shadow-sm);
+}
+details.collapsible summary {
+  font-weight: 600;
+  cursor: pointer;
+  padding: var(--space-2);
+  color: var(--gray-800);
+  list-style: none;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  user-select: none;
+}
+details.collapsible summary::-webkit-details-marker { display: none; }
+details.collapsible summary::before {
+  content: "▸";
+  display: inline-block;
+  color: var(--gray-400);
+  transition: transform var(--t-base);
+}
+details.collapsible[open] summary::before { transform: rotate(90deg); }
+
+/* ============ ⑨ filter bar / chip ============ */
+.filter-bar {
+  display: flex;
+  gap: var(--space-2);
+  padding: var(--space-3) 0;
+  border-bottom: 1px solid var(--gray-200);
+  flex-wrap: wrap;
+  align-items: center;
+}
+.filter-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  border-radius: var(--radius-full);
+  border: 1px solid var(--gray-300);
+  background: #fff;
+  cursor: pointer;
+  font-size: var(--text-sm);
+  font-weight: 500;
+  color: var(--gray-700);
+  transition: all var(--t-fast);
+  user-select: none;
+}
+.filter-chip:hover {
+  border-color: var(--gray-400);
+  color: var(--gray-900);
+  background: var(--gray-50);
+}
+.filter-chip.active {
+  color: #fff;
+  font-weight: 600;
+  box-shadow: var(--shadow-sm);
+}
+.filter-chip.active.upstream {
+  background: var(--rec-500); border-color: var(--rec-500);
+}
+.filter-chip.active.downstream {
+  background: var(--dsl-500); border-color: var(--dsl-500);
+}
+.filter-clear {
+  margin-left: auto;
+  color: var(--gray-500);
+  cursor: pointer;
+  font-size: var(--text-sm);
+  padding: 4px 10px;
+  border-radius: var(--radius-md);
+  transition: background var(--t-fast), color var(--t-fast);
+}
+.filter-clear:hover {
+  background: var(--gray-100);
+  color: var(--gray-800);
+}
+
+/* ============ ⑩ demand bar ============ */
+.demand-bar {
+  background: linear-gradient(90deg, var(--rec-50), var(--gt-50));
+  border: 1px solid color-mix(in srgb, var(--rec-500) 12%, transparent);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+  margin: var(--space-4) 0;
+  font-size: var(--text-sm);
+  display: flex;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+  align-items: center;
+  color: var(--gray-700);
+}
+.demand-bar::before {
+  content: "";
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--rec-500);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--rec-500) 18%, transparent);
+  flex-shrink: 0;
+}
+.demand-bar a {
+  color: var(--rec-600);
+  border-bottom: 1px dotted var(--rec-300, color-mix(in srgb, var(--rec-500) 35%, transparent));
+}
+
+/* ============ ⑪ subpage layout ============ */
+.subpage-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(280px, 3fr);
+  gap: var(--space-5);
+  min-height: 560px;
+}
+.main-view {
+  background:
+    radial-gradient(80% 60% at 50% 50%, color-mix(in srgb, var(--gt-500) 3%, transparent), transparent 70%),
+    repeating-linear-gradient(0deg, transparent 0 32px, rgba(15, 23, 42, 0.012) 32px 33px),
+    repeating-linear-gradient(90deg, transparent 0 32px, rgba(15, 23, 42, 0.012) 32px 33px),
+    #fff;
+  border: 1px solid var(--gray-200);
+  border-radius: var(--radius-lg);
+  padding: 0;
+  box-shadow: var(--shadow-xs);
+  position: relative;
+  overflow: hidden;
+  min-height: clamp(440px, calc(100vh - 320px), 720px);
+}
+
+/* P6.3 mindmap stage：统一可拖+缩放容器（响应式高度） */
+.mindmap-stage {
+  position: relative;
+  width: 100%;
+  height: clamp(440px, calc(100vh - 320px), 720px);
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.mindmap-grid {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: 38% 24% 38%;
+  align-items: center;
+}
+.mindmap-grid > .tree-pane {
+  height: 100%;
+  position: relative;
+  z-index: 1;
+}
+.mindmap-grid > .center-pane {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  z-index: 2;
+  padding: 0 8px;
+  gap: 12px;
+}
+
+/* Stage toolbar (右上角控件) */
+.stage-toolbar {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  display: flex;
+  gap: 4px;
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid var(--gray-200);
+  border-radius: var(--radius-md);
+  padding: 4px;
+  box-shadow: var(--shadow-sm);
+  z-index: 10;
+}
+.stage-btn {
+  width: 28px; height: 28px;
+  border: none;
+  background: transparent;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  color: var(--gray-600);
+  font-size: 14px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: all var(--t-fast);
+  font-family: inherit;
+  padding: 0;
+  line-height: 1;
+}
+.stage-btn:hover {
+  background: var(--gray-100);
+  color: var(--gray-900);
+}
+.stage-btn.label {
+  width: auto;
+  padding: 0 8px;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  color: var(--gray-500);
+  cursor: default;
+}
+.stage-btn.label:hover { background: transparent; color: var(--gray-500); }
+.stage-toolbar .sep {
+  width: 1px;
+  background: var(--gray-200);
+  margin: 4px 2px;
+}
+
+.stage-hint {
+  position: absolute;
+  bottom: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 11px;
+  color: var(--gray-400);
+  background: rgba(255, 255, 255, 0.8);
+  padding: 4px 10px;
+  border-radius: var(--radius-full);
+  pointer-events: none;
+  z-index: 5;
+  backdrop-filter: blur(4px);
+}
+.company-panel {
+  background: #fff;
+  border: 1px solid var(--gray-200);
+  border-radius: var(--radius-lg);
+  padding: var(--space-5);
+  font-size: var(--text-sm);
+  box-shadow: var(--shadow-xs);
+  max-height: 600px;
+  overflow-y: auto;
+}
+.company-panel h3 {
+  color: var(--gray-900);
+  font-size: var(--text-lg);
+  margin: 0 0 var(--space-2);
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}
+.company-panel table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--text-sm);
+  margin-top: var(--space-2);
+}
+.company-panel th,
+.company-panel td {
+  padding: 8px var(--space-2);
+  border-bottom: 1px solid var(--gray-100);
+  text-align: left;
+}
+.company-panel th {
+  background: var(--gray-50);
+  color: var(--gray-600);
+  font-weight: 600;
+  font-size: var(--text-xs);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.company-panel tr:last-child td { border-bottom: none; }
+.company-panel a:hover { text-decoration: underline; }
+
+/* 滚动条 */
+.company-panel::-webkit-scrollbar { width: 8px; }
+.company-panel::-webkit-scrollbar-track { background: transparent; }
+.company-panel::-webkit-scrollbar-thumb {
+  background: var(--gray-200);
+  border-radius: var(--radius-full);
+}
+.company-panel::-webkit-scrollbar-thumb:hover { background: var(--gray-300); }
+
+/* ============ ⑫ tabs（子页顶部）============ */
+.tabs { display: flex; gap: var(--space-2); margin-bottom: var(--space-4); flex-wrap: wrap; }
+.tab {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 6px 14px;
+  border-radius: var(--radius-full);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  border: 1px solid var(--gray-200);
+  background: #fff;
+  color: var(--gray-600);
+  cursor: pointer;
+  transition: all var(--t-fast);
+  text-decoration: none;
+}
+.tab:hover {
+  border-color: var(--gray-300);
+  color: var(--gray-900);
+  background: var(--gray-50);
+}
+.tab.active {
+  color: #fff;
+  font-weight: 600;
+  box-shadow: var(--shadow-sm);
+}
+.tab.active.gt     { background: var(--gt-500); border-color: var(--gt-500); }
+.tab.active.rec    { background: var(--rec-500); border-color: var(--rec-500); }
+.tab.active.sofc   { background: var(--sofc-500); border-color: var(--sofc-500); }
+.tab.active.diesel { background: var(--dsl-500); border-color: var(--dsl-500); }
+.tab.disabled { opacity: 0.5; cursor: not-allowed; pointer-events: none; }
+
+/* 返回按钮 */
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--gray-500);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  padding: 4px 10px;
+  border-radius: var(--radius-md);
+  transition: all var(--t-fast);
+}
+.back-link:hover {
+  background: var(--gray-100);
+  color: var(--gray-800);
+}
+
+/* ============ ⑬ 公司面板专用 ============ */
+.panel-section { margin-top: var(--space-4); }
+.panel-label {
+  font-size: var(--text-xs);
+  font-weight: 600;
+  color: var(--gray-500);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  margin-bottom: var(--space-1);
+}
+.panel-content {
+  font-size: var(--text-sm);
+  color: var(--gray-700);
+  line-height: 1.65;
+}
+.panel-fin-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-2);
+  margin-top: var(--space-1);
+}
+.panel-fin-cell {
+  padding: var(--space-2) var(--space-3);
+  background: var(--gray-50);
+  border-radius: var(--radius-md);
+}
+.panel-fin-cell .k { font-size: var(--text-xs); color: var(--gray-500); }
+.panel-fin-cell .v {
+  font-size: var(--text-md);
+  font-weight: 600;
+  color: var(--gray-900);
+  font-variant-numeric: tabular-nums;
+}
+.panel-fin-cell .yoy {
+  font-size: var(--text-xs);
+  margin-left: 4px;
+}
+.panel-fin-cell .yoy.up    { color: var(--gt-600); }
+.panel-fin-cell .yoy.down  { color: var(--danger); }
+
+.country-badge {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 2px 8px;
+  border-radius: var(--radius-full);
+  font-size: var(--text-xs);
+  font-weight: 600;
+}
+.country-badge.cn {
+  background: var(--gt-50);
+  color: var(--gt-700);
+  border: 1px solid color-mix(in srgb, var(--gt-500) 30%, transparent);
+}
+.country-badge.global {
+  background: var(--gray-100);
+  color: var(--gray-700);
+  border: 1px solid var(--gray-300);
+}
+
+/* 跨子页角色 chip */
+.role-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: var(--space-2); }
+.role-chip {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 4px 10px;
+  background: #fff;
+  border: 1px solid var(--gray-200);
+  border-radius: var(--radius-full);
+  font-size: var(--text-xs);
+  color: var(--gray-700);
+  transition: all var(--t-fast);
+}
+.role-chip:hover {
+  border-color: var(--gray-400);
+  background: var(--gray-50);
+}
+.role-chip .ind {
+  width: 8px; height: 8px; border-radius: 50%;
+}
+
+/* ============ ⑭ 通用表格美化 ============ */
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--text-sm);
+  margin-top: var(--space-3);
+}
+.data-table thead tr {
+  background: var(--gray-50);
+}
+.data-table th {
+  padding: var(--space-3) var(--space-3);
+  text-align: left;
+  font-size: var(--text-xs);
+  font-weight: 600;
+  color: var(--gray-600);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  border-bottom: 2px solid var(--gray-200);
+}
+.data-table td {
+  padding: var(--space-3) var(--space-3);
+  border-bottom: 1px solid var(--gray-100);
+  color: var(--gray-700);
+  vertical-align: top;
+}
+.data-table tr:hover td { background: var(--gray-50); }
+.data-table tr:last-child td { border-bottom: none; }
+.data-table .row-label {
+  color: var(--gray-900);
+  font-weight: 600;
+}
+
+/* ============ ⑮ footer ============ */
+footer {
+  padding: var(--space-6) 0;
+  border-top: 1px solid var(--gray-200);
+  margin-top: var(--space-12);
+  color: var(--gray-500);
+  font-size: var(--text-sm);
+  line-height: 1.8;
+}
+footer a {
+  color: var(--rec-600);
+  border-bottom: 1px dotted color-mix(in srgb, var(--rec-500) 30%, transparent);
+}
+
+/* ============ ⑯ utility ============ */
+.muted   { color: var(--gray-500); }
+.faint   { color: var(--gray-400); }
+.strong  { color: var(--gray-900); font-weight: 600; }
+.center  { text-align: center; }
+.right   { text-align: right; }
+.row     { display: flex; gap: var(--space-2); align-items: center; }
+.col     { display: flex; gap: var(--space-2); flex-direction: column; }
+.gap-3   { gap: var(--space-3); }
+.gap-4   { gap: var(--space-4); }
+.mt-2    { margin-top: var(--space-2); }
+.mt-4    { margin-top: var(--space-4); }
+.mt-6    { margin-top: var(--space-6); }
+
+/* 响应式断点 */
+@media (max-width: 1024px) {
+  .container { padding: var(--space-6) var(--space-4); }
+  .kpi-row { grid-template-columns: repeat(2, 1fr); }
+  .subpage-layout { grid-template-columns: 1fr; }
+  .company-panel { max-height: none; }
+}
+@media (max-width: 640px) {
+  h1 { font-size: var(--text-2xl); }
+  h2 { font-size: var(--text-lg); }
+  .kpi-row { grid-template-columns: 1fr; }
+  .cards-grid { grid-template-columns: 1fr; }
+  .hero { grid-template-columns: 1fr; }
+  .hero-meta { text-align: left; }
+}
+
+/* 打印优化 */
+@media print {
+  body { background: #fff; }
+  .filter-bar, .main-view::after { display: none; }
+  details.collapsible[open] { box-shadow: none; }
+}
+
+</style>
+<script src="https://cdn.jsdelivr.net/npm/echarts@5.5.0/dist/echarts.min.js"></script>
+</head>
+<body>
+<div class="container">
+
+  <!-- ① Hero 区 -->
+  <section class="hero">
+    <div>
+      <h1>AI 数据中心电源产业链图谱</h1>
+      <p class="subtitle">4 类电源 · 45 家公司 · 40 项数据点 · 跟踪从 AI 算力到燃气轮机的完整传导链</p>
+      <div class="hero-badges">
+        <span class="hero-badge"><span class="dot" style="background:var(--gt-500)"></span>燃气轮机 · 主基荷</span>
+        <span class="hero-badge"><span class="dot" style="background:var(--rec-500)"></span>燃气往复机 · BTM 主电源</span>
+        <span class="hero-badge"><span class="dot" style="background:var(--sofc-500)"></span>SOFC · 高效低排</span>
+        <span class="hero-badge"><span class="dot" style="background:var(--dsl-500)"></span>柴发 · N+1 备用</span>
+      </div>
+    </div>
+    <div class="hero-meta">
+      <div class="strong">2026-04 更新</div>
+      <div>31 A 股 · 14 海外/未上市</div>
+      <div><a href="#" title="CLAUDE.md（仓库内）">项目宪法</a> · <a href="#" title="PROGRESS.md（仓库内）">进度</a></div>
+    </div>
+  </section>
+
+  <!-- ② 4 KPI tile -->
+  <div class="kpi-row">
+    <div class="kpi-tile gt">
+      <h3>燃气轮机</h3>
+      <div class="lines">
+        <strong>5 段</strong>产业链<br>
+        三巨头垄断 <strong>95%</strong> 市场<br>
+        中国主战场 = 热端零部件
+      </div>
+    </div>
+    <div class="kpi-tile rec">
+      <h3>燃气往复机</h3>
+      <div class="lines">
+        <strong>3 段</strong>产业链<br>
+        <strong>7-10</strong> 家厂商活跃<br>
+        中国 = 潍柴双线领头
+      </div>
+    </div>
+    <div class="kpi-tile sofc">
+      <h3>SOFC</h3>
+      <div class="lines">
+        <strong>3 段</strong>产业链<br>
+        Bloom Energy 独大 <strong>>2GW</strong><br>
+        中国差距 8-10 年
+      </div>
+    </div>
+    <div class="kpi-tile diesel">
+      <h3>柴油发电机</h3>
+      <div class="lines">
+        <strong>3 段</strong>产业链<br>
+        <strong>5</strong> 家国际厂商主导<br>
+        潍柴 <strong>4250kW</strong> 全球最大
+      </div>
+    </div>
+  </div>
+
+  <!-- ③ 4 卡片入口 -->
+  <h2>4 类电源产业链入口</h2>
+  <div class="cards-grid">
+    <a class="power-card gt" href="gas_turbine.html">
+      <h3>燃气轮机</h3>
+      <p class="desc">整机 OEM → 热端零部件 → 辅机 BOP → EPC → 运维 LTSA（5 段价值链）</p>
+      <div class="meta">
+        <span class="row gap-3">
+          <span class="muted">国产参与</span>
+          <span class="dots">
+            <span class="d on"></span><span class="d on"></span><span class="d"></span><span class="d"></span><span class="d"></span>
+          </span>
+        </span>
+        <span class="arrow">进入 →</span>
+      </div>
+    </a>
+    <a class="power-card rec" href="reciprocating.html">
+      <h3>燃气往复机</h3>
+      <p class="desc">整机 → 发电机端 → 控制系统 → 集成 BOP（3-4 段，BTM 灵活部署）</p>
+      <div class="meta">
+        <span class="row gap-3">
+          <span class="muted">国产参与</span>
+          <span class="dots">
+            <span class="d on"></span><span class="d on"></span><span class="d on"></span><span class="d on"></span><span class="d"></span>
+          </span>
+        </span>
+        <span class="arrow">进入 →</span>
+      </div>
+    </a>
+    <a class="power-card sofc" href="sofc.html">
+      <h3>SOFC 固体氧化物燃料电池</h3>
+      <p class="desc">电堆 → 热交换 → 电力电子 → 燃料处理 → BOP（5 段，电化学非燃烧路线）</p>
+      <div class="meta">
+        <span class="row gap-3">
+          <span class="muted">国产参与</span>
+          <span class="dots">
+            <span class="d on"></span><span class="d"></span><span class="d"></span><span class="d"></span><span class="d"></span>
+          </span>
+        </span>
+        <span class="arrow">进入 →</span>
+      </div>
+    </a>
+    <a class="power-card diesel" href="diesel.html">
+      <h3>柴油发电机</h3>
+      <p class="desc">整机 → 发电机端 → 控制 ATS → 冷却+排放（3-4 段，N+1/2N 冗余备用）</p>
+      <div class="meta">
+        <span class="row gap-3">
+          <span class="muted">国产参与</span>
+          <span class="dots">
+            <span class="d on"></span><span class="d on"></span><span class="d on"></span><span class="d"></span><span class="d"></span>
+          </span>
+        </span>
+        <span class="arrow">进入 →</span>
+      </div>
+    </a>
+  </div>
+
+  <!-- ④ 4 类电源七维对比 -->
+  <details class="collapsible">
+    <summary>4 类电源七维详细对比</summary>
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>维度</th>
+          <th><span class="row gap-3"><span class="dot" style="display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--gt-500)"></span>燃气轮机</span></th>
+          <th><span class="row gap-3"><span class="dot" style="display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--rec-500)"></span>燃气往复机</span></th>
+          <th><span class="row gap-3"><span class="dot" style="display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--sofc-500)"></span>SOFC</span></th>
+          <th><span class="row gap-3"><span class="dot" style="display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--dsl-500)"></span>柴油发电机</span></th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="row-label">技术原理</td>
+          <td>压缩 + 燃烧 + 涡轮 + 余热</td>
+          <td>气缸内燃烧 + 活塞</td>
+          <td>电化学反应（非燃烧）</td>
+          <td>气缸内压缩点火</td>
+        </tr>
+        <tr>
+          <td class="row-label">单机功率</td>
+          <td><span class="num">400-600</span> MW</td>
+          <td><span class="num">1-25</span> MW</td>
+          <td><span class="num">0.3</span> MW（Bloom）</td>
+          <td><span class="num">1-4.25</span> MW</td>
+        </tr>
+        <tr>
+          <td class="row-label">启动速度</td>
+          <td>冷启 30 分</td>
+          <td>7-120 秒</td>
+          <td>数小时</td>
+          <td><span class="strong">8-15 秒</span></td>
+        </tr>
+        <tr>
+          <td class="row-label">部署周期</td>
+          <td>5-7 年</td>
+          <td>3-12 月</td>
+          <td>2-6 月</td>
+          <td>1-3 月</td>
+        </tr>
+        <tr>
+          <td class="row-label">DC 角色</td>
+          <td>GW 级园区主基荷</td>
+          <td>BTM 主电源 / 调峰</td>
+          <td>BTM 主电源（中小）</td>
+          <td>备用</td>
+        </tr>
+        <tr>
+          <td class="row-label">价值链段数</td>
+          <td><span class="num">5</span></td>
+          <td><span class="num">3-4</span></td>
+          <td><span class="num">3</span></td>
+          <td><span class="num">3</span></td>
+        </tr>
+        <tr>
+          <td class="row-label">中国参与度</td>
+          <td><span class="dots"><span class="d on" style="background:var(--gt-500)"></span><span class="d on" style="background:var(--gt-500)"></span><span class="d on" style="background:var(--gt-500)"></span><span class="d"></span><span class="d"></span></span> 中游突破</td>
+          <td><span class="dots"><span class="d on" style="background:var(--rec-500)"></span><span class="d on" style="background:var(--rec-500)"></span><span class="d on" style="background:var(--rec-500)"></span><span class="d on" style="background:var(--rec-500)"></span><span class="d"></span></span> 潍柴领先</td>
+          <td><span class="dots"><span class="d on" style="background:var(--sofc-500)"></span><span class="d"></span><span class="d"></span><span class="d"></span><span class="d"></span></span> 萌芽期</td>
+          <td><span class="dots"><span class="d on" style="background:var(--dsl-500)"></span><span class="d on" style="background:var(--dsl-500)"></span><span class="d on" style="background:var(--dsl-500)"></span><span class="d"></span><span class="d"></span></span> 大缸径领先</td>
+        </tr>
+      </tbody>
+    </table>
+  </details>
+
+  <!-- ⑤ Sankey 全链条总览 -->
+  <details class="collapsible" id="sankey-details">
+    <summary>全链条 Sankey 总览（AI 算力 → 4 类电源 → 代表公司）</summary>
+    <div id="sankey-chart" style="width:100%;height:520px;margin-top:var(--space-3)"></div>
+    <p class="muted" style="font-size:var(--text-xs);padding:var(--space-2);text-align:center">流量厚度＝定性（参与公司数 / 角色重要性），不代表市场份额。点击节点高亮邻接路径。</p>
+  </details>
+
+  <script>
+  (function() {
+    const det = document.getElementById("sankey-details");
+    let chart = null;
+    function render() {
+      const el = document.getElementById("sankey-chart");
+      if (!el || chart) return;
+      chart = echarts.init(el, null, { renderer: "canvas" });
+
+      const COLORS = {
+        gt:  "#10B981",
+        rec: "#3B82F6",
+        sofc:"#8B5CF6",
+        dsl: "#F59E0B",
+        muted: "#94A3B8",
+        ai: "#0F172A",
+      };
+
+      chart.setOption({
+        textStyle: {
+          fontFamily: '-apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif',
+        },
+        tooltip: {
+          trigger: "item",
+          triggerOn: "mousemove",
+          backgroundColor: "rgba(15, 23, 42, 0.92)",
+          borderWidth: 0,
+          padding: [8, 12],
+          textStyle: { color: "#fff", fontSize: 12 },
+        },
+        series: [{
+          type: "sankey",
+          left: 20, right: 140, top: 16, bottom: 16,
+          data: [
+            { name: "AI 数据中心需求", itemStyle: { color: COLORS.ai } },
+            { name: "GW 级园区基荷", itemStyle: { color: COLORS.muted } },
+            { name: "BTM 主电源",    itemStyle: { color: COLORS.muted } },
+            { name: "高效低排",      itemStyle: { color: COLORS.muted } },
+            { name: "N+1 / 2N 备用", itemStyle: { color: COLORS.muted } },
+            { name: "燃气轮机",      itemStyle: { color: COLORS.gt } },
+            { name: "燃气往复机",    itemStyle: { color: COLORS.rec } },
+            { name: "SOFC",          itemStyle: { color: COLORS.sofc } },
+            { name: "柴油发电机",    itemStyle: { color: COLORS.dsl } },
+            { name: "潍柴动力 C01" },
+            { name: "东方电气 C02" },
+            { name: "上海电气 C03" },
+            { name: "哈尔滨电气 C04" },
+            { name: "应流股份 C05" },
+            { name: "钢研高纳 C07" },
+            { name: "中国动力 C28" },
+            { name: "三环集团 C31" },
+            { name: "GE Vernova" },
+            { name: "Siemens Energy" },
+            { name: "MHI" },
+            { name: "Caterpillar" },
+            { name: "INNIO" },
+            { name: "Bloom Energy" },
+            { name: "Cummins" },
+          ],
+          links: [
+            { source: "AI 数据中心需求", target: "GW 级园区基荷", value: 8 },
+            { source: "AI 数据中心需求", target: "BTM 主电源",    value: 6 },
+            { source: "AI 数据中心需求", target: "高效低排",      value: 4 },
+            { source: "AI 数据中心需求", target: "N+1 / 2N 备用", value: 6 },
+
+            { source: "GW 级园区基荷", target: "燃气轮机",   value: 8 },
+            { source: "BTM 主电源",    target: "燃气往复机", value: 5 },
+            { source: "BTM 主电源",    target: "SOFC",       value: 1 },
+            { source: "高效低排",      target: "SOFC",       value: 4 },
+            { source: "N+1 / 2N 备用", target: "柴油发电机", value: 6 },
+
+            { source: "燃气轮机", target: "GE Vernova",     value: 3 },
+            { source: "燃气轮机", target: "Siemens Energy", value: 2 },
+            { source: "燃气轮机", target: "MHI",            value: 2 },
+            { source: "燃气轮机", target: "东方电气 C02",   value: 2 },
+            { source: "燃气轮机", target: "上海电气 C03",   value: 2 },
+            { source: "燃气轮机", target: "哈尔滨电气 C04", value: 1 },
+            { source: "燃气轮机", target: "应流股份 C05",   value: 2 },
+            { source: "燃气轮机", target: "钢研高纳 C07",   value: 2 },
+            { source: "燃气轮机", target: "中国动力 C28",   value: 1 },
+
+            { source: "燃气往复机", target: "Caterpillar",   value: 3 },
+            { source: "燃气往复机", target: "INNIO",         value: 2 },
+            { source: "燃气往复机", target: "Cummins",       value: 1 },
+            { source: "燃气往复机", target: "潍柴动力 C01",  value: 2 },
+            { source: "燃气往复机", target: "中国动力 C28",  value: 1 },
+
+            { source: "SOFC", target: "Bloom Energy",  value: 5 },
+            { source: "SOFC", target: "三环集团 C31",  value: 1 },
+
+            { source: "柴油发电机", target: "Caterpillar",   value: 3 },
+            { source: "柴油发电机", target: "Cummins",       value: 2 },
+            { source: "柴油发电机", target: "潍柴动力 C01",  value: 4 },
+            { source: "柴油发电机", target: "中国动力 C28",  value: 2 },
+          ],
+          emphasis: { focus: "adjacency", lineStyle: { opacity: 0.85 } },
+          lineStyle: { color: "gradient", curveness: 0.5, opacity: 0.45 },
+          label: { fontSize: 12, color: "#1E293B", fontWeight: 500 },
+          nodeAlign: "left",
+          nodeGap: 10,
+          nodeWidth: 14,
+          itemStyle: { borderWidth: 0, borderRadius: 3 },
+          animationDuration: 600,
+          animationEasing: "cubicOut",
+        }],
+      });
+      window.addEventListener("resize", () => chart && chart.resize());
+    }
+    det.addEventListener("toggle", () => { if (det.open) render(); });
+  })();
+  </script>
+
+  <footer>
+    <p>数据来源：燃机基础材料整理/_工作区/过程/ 下的 CSV + MD（详见 <a href="#" title="PROGRESS.md（仓库内）">PROGRESS.md</a>）</p>
+    <p>项目宪法：<a href="#" title="CLAUDE.md（仓库内）">CLAUDE.md</a> · 编辑指南：<a href="#" title="EDIT_GUIDE.md（仓库内）">EDIT_GUIDE.md</a> · 部署：<a href="#" title="DEPLOY.md（仓库内）">DEPLOY.md</a></p>
+  </footer>
+</div>
+</body>
+</html>

@@ -1,0 +1,1914 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>柴油发电机产业链 · AI 数据中心电源</title>
+<style>
+/* 燃机产业图谱/assets/styles.css
+ * P6 视觉打磨版 v2.0 — 完整 design tokens 体系
+ * 基础栈：CSS variables + system font + 8pt grid
+ */
+
+/* ============ ① 设计 tokens ============ */
+:root {
+  /* — 4 电源色（主+浅+深三阶）— */
+  --gt-50:  #ECFDF5;  --gt-100: #D1FAE5;  --gt-500: #10B981;  --gt-600: #059669;  --gt-700: #047857;
+  --rec-50: #EFF6FF;  --rec-100: #DBEAFE; --rec-500: #3B82F6; --rec-600: #2563EB; --rec-700: #1D4ED8;
+  --sofc-50:#F5F3FF;  --sofc-100:#EDE9FE; --sofc-500:#8B5CF6; --sofc-600:#7C3AED; --sofc-700:#6D28D9;
+  --dsl-50: #FFFBEB;  --dsl-100: #FEF3C7; --dsl-500: #F59E0B; --dsl-600: #D97706; --dsl-700: #B45309;
+
+  /* — 兼容旧变量（避免破坏现有引用）— */
+  --color-gas-turbine:  var(--gt-500);
+  --color-reciprocating:var(--rec-500);
+  --color-sofc:         var(--sofc-500);
+  --color-diesel:       var(--dsl-500);
+  --color-upstream:     var(--rec-500);
+  --color-center:       var(--gt-500);
+  --color-downstream:   var(--dsl-500);
+
+  /* — 9 阶中性色（slate）— */
+  --gray-50:  #F8FAFC;
+  --gray-100: #F1F5F9;
+  --gray-200: #E2E8F0;
+  --gray-300: #CBD5E1;
+  --gray-400: #94A3B8;
+  --gray-500: #64748B;
+  --gray-600: #475569;
+  --gray-700: #334155;
+  --gray-800: #1E293B;
+  --gray-900: #0F172A;
+
+  /* — 兼容旧变量 — */
+  --color-text:    var(--gray-800);
+  --color-muted:   var(--gray-500);
+  --color-border:  var(--gray-200);
+  --color-bg:      #ffffff;
+  --color-bg-soft: var(--gray-50);
+  --color-bg-info: #F0F9FF;
+
+  /* — 语义色 — */
+  --success: #10B981;
+  --warning: #F59E0B;
+  --danger:  #EF4444;
+  --info:    #3B82F6;
+
+  /* — type scale — */
+  --text-xs:   11px;
+  --text-sm:   12px;
+  --text-base: 14px;
+  --text-md:   15px;
+  --text-lg:   17px;
+  --text-xl:   20px;
+  --text-2xl:  24px;
+  --text-3xl:  30px;
+  --text-4xl:  36px;
+
+  /* — spacing scale (8pt grid)— */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10:40px;
+  --space-12:48px;
+  --space-16:64px;
+
+  /* — radius scale — */
+  --radius-sm:  4px;
+  --radius-md:  8px;
+  --radius-lg:  12px;
+  --radius-xl:  16px;
+  --radius-2xl: 20px;
+  --radius-full:9999px;
+
+  /* — elevation (shadow) — */
+  --shadow-xs: 0 1px 2px 0 rgba(15, 23, 42, 0.04);
+  --shadow-sm: 0 1px 3px 0 rgba(15, 23, 42, 0.08), 0 1px 2px -1px rgba(15, 23, 42, 0.04);
+  --shadow-md: 0 4px 8px -2px rgba(15, 23, 42, 0.10), 0 2px 4px -2px rgba(15, 23, 42, 0.06);
+  --shadow-lg: 0 12px 20px -4px rgba(15, 23, 42, 0.12), 0 4px 8px -4px rgba(15, 23, 42, 0.06);
+  --shadow-xl: 0 24px 40px -8px rgba(15, 23, 42, 0.18), 0 8px 16px -8px rgba(15, 23, 42, 0.08);
+
+  /* — transition — */
+  --ease:        cubic-bezier(0.4, 0, 0.2, 1);
+  --ease-out:    cubic-bezier(0, 0, 0.2, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --t-fast:  150ms var(--ease);
+  --t-base:  200ms var(--ease);
+  --t-slow:  300ms var(--ease);
+
+  /* — font stack（屏幕优先 sans-serif）— */
+  --font-sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei",
+               "Hiragino Sans GB", "Helvetica Neue", "Source Han Sans SC", "Noto Sans CJK SC",
+               Arial, sans-serif;
+  --font-mono: "SF Mono", "JetBrains Mono", "Cascadia Code", Consolas, "Roboto Mono", monospace;
+  --font-display: var(--font-sans);   /* 大标题与正文同栈，靠 weight + size 拉层级 */
+
+  /* — z-index — */
+  --z-base:    1;
+  --z-dropdown:10;
+  --z-sticky:  20;
+  --z-overlay: 30;
+  --z-modal:   40;
+  --z-toast:   50;
+}
+
+/* ============ ② reset & base ============ */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { font-size: var(--text-base); -webkit-text-size-adjust: 100%; }
+
+body {
+  font-family: var(--font-sans);
+  color: var(--gray-800);
+  background:
+    radial-gradient(1200px 600px at 50% -200px, rgba(16, 185, 129, 0.04), transparent 60%),
+    radial-gradient(1000px 500px at 100% 0%, rgba(59, 130, 246, 0.03), transparent 60%),
+    var(--color-bg);
+  line-height: 1.65;
+  font-size: var(--text-base);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  font-feature-settings: "tnum" 1, "lnum" 1;   /* 等宽数字 */
+}
+
+a { color: var(--rec-600); text-decoration: none; transition: color var(--t-fast); }
+a:hover { color: var(--rec-700); }
+
+::selection { background: var(--gt-100); color: var(--gt-700); }
+
+/* ============ ③ layout container ============ */
+.container {
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: var(--space-8) var(--space-6) var(--space-12);
+  animation: page-fade-in 240ms var(--ease-out);
+}
+
+@keyframes page-fade-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ============ ④ typography ============ */
+h1, h2, h3, h4 {
+  font-family: var(--font-display);
+  color: var(--gray-900);
+  letter-spacing: -0.01em;
+  line-height: 1.3;
+}
+h1 { font-size: var(--text-3xl); font-weight: 800; margin-bottom: var(--space-2); letter-spacing: -0.03em; }
+h2 { font-size: var(--text-xl); font-weight: 700; margin: var(--space-8) 0 var(--space-4); letter-spacing: -0.015em; }
+h3 { font-size: var(--text-lg); font-weight: 700; margin: var(--space-4) 0 var(--space-2); letter-spacing: -0.01em; }
+h4 { font-size: var(--text-base); font-weight: 600; }
+
+p  { font-size: var(--text-base); color: var(--gray-700); }
+.subtitle {
+  color: var(--gray-500);
+  font-size: var(--text-md);
+  margin-bottom: var(--space-8);
+  line-height: 1.6;
+}
+
+/* 数字增强（用于 KPI 大数字）*/
+.num {
+  font-family: var(--font-display);
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+/* ============ ⑤ Hero（首页用）============ */
+.hero {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: end;
+  gap: var(--space-6);
+  padding: var(--space-2) 0 var(--space-8);
+  border-bottom: 1px solid var(--gray-200);
+  margin-bottom: var(--space-8);
+}
+.hero-badges { display: flex; gap: var(--space-2); flex-wrap: wrap; margin-top: var(--space-3); }
+.hero-badge {
+  display: inline-flex; align-items: center; gap: var(--space-1);
+  padding: 4px 10px;
+  background: var(--gray-100);
+  color: var(--gray-700);
+  border-radius: var(--radius-full);
+  font-size: var(--text-sm);
+  font-weight: 500;
+}
+.hero-badge .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--gt-500); }
+.hero-meta {
+  text-align: right;
+  font-size: var(--text-sm);
+  color: var(--gray-500);
+  line-height: 1.6;
+}
+
+/* ============ ⑥ KPI tile ============ */
+.kpi-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--space-4);
+  margin: var(--space-6) 0 var(--space-8);
+}
+.kpi-tile {
+  position: relative;
+  border: 1px solid var(--gray-200);
+  border-radius: var(--radius-lg);
+  padding: var(--space-5) var(--space-5) var(--space-4);
+  background: #fff;
+  box-shadow: var(--shadow-xs);
+  transition: transform var(--t-base), box-shadow var(--t-base), border-color var(--t-base);
+  overflow: hidden;
+}
+.kpi-tile::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 3px;
+  background: var(--accent, var(--gray-300));
+  opacity: 0.85;
+}
+.kpi-tile:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+  border-color: var(--gray-300);
+}
+.kpi-tile.gt     { --accent: var(--gt-500); }
+.kpi-tile.rec    { --accent: var(--rec-500); }
+.kpi-tile.sofc   { --accent: var(--sofc-500); }
+.kpi-tile.diesel { --accent: var(--dsl-500); }
+
+.kpi-tile h3 {
+  font-size: var(--text-md);
+  font-weight: 600;
+  margin: 0 0 var(--space-3);
+  color: var(--gray-900);
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.kpi-tile h3::before {
+  content: "";
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent);
+}
+.kpi-tile .lines {
+  font-size: var(--text-sm);
+  color: var(--gray-600);
+  line-height: 1.7;
+}
+.kpi-tile .lines strong {
+  color: var(--gray-900);
+  font-weight: 600;
+}
+
+/* ============ ⑦ 4 卡片宫格 ============ */
+.cards-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: var(--space-5);
+  margin: var(--space-6) 0;
+}
+.power-card {
+  --accent: var(--gray-400);
+  position: relative;
+  display: block;
+  border: 1px solid var(--gray-200);
+  border-radius: var(--radius-xl);
+  padding: var(--space-6);
+  cursor: pointer;
+  transition: transform var(--t-base), box-shadow var(--t-base), border-color var(--t-base);
+  text-decoration: none;
+  color: inherit;
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--accent) 5%, #fff) 0%,
+    #fff 60%
+  );
+  overflow: hidden;
+}
+.power-card::after {
+  content: "";
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 4px;
+  background: var(--accent);
+}
+.power-card:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--shadow-lg);
+  border-color: color-mix(in srgb, var(--accent) 50%, var(--gray-200));
+}
+.power-card.gt     { --accent: var(--gt-500); }
+.power-card.rec    { --accent: var(--rec-500); }
+.power-card.sofc   { --accent: var(--sofc-500); }
+.power-card.diesel { --accent: var(--dsl-500); }
+
+.power-card h3 {
+  font-size: var(--text-xl);
+  font-weight: 600;
+  margin: 0 0 var(--space-2);
+  color: var(--gray-900);
+}
+.power-card .desc {
+  font-size: var(--text-sm);
+  color: var(--gray-600);
+  line-height: 1.6;
+  min-height: 2.6em;
+}
+.power-card .meta {
+  margin-top: var(--space-4);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: var(--text-sm);
+  color: var(--gray-700);
+}
+.power-card .arrow {
+  display: inline-flex; align-items: center; gap: 4px;
+  color: var(--accent);
+  font-weight: 600;
+  transition: transform var(--t-base);
+}
+.power-card:hover .arrow { transform: translateX(4px); }
+
+/* 国产参与度 dots —— 实心 + 空心更精致 */
+.dots { display: inline-flex; gap: 3px; align-items: center; }
+.dots .d {
+  width: 8px; height: 8px; border-radius: 50%;
+  background: var(--gray-200);
+  transition: background var(--t-fast);
+}
+.dots .d.on { background: var(--accent, var(--gt-500)); }
+
+/* ============ ⑧ 折叠区块 ============ */
+details.collapsible {
+  border: 1px solid var(--gray-200);
+  border-radius: var(--radius-lg);
+  padding: var(--space-4) var(--space-5);
+  margin: var(--space-4) 0;
+  background: #fff;
+  transition: border-color var(--t-fast), box-shadow var(--t-fast);
+}
+details.collapsible[open] {
+  border-color: var(--gray-300);
+  box-shadow: var(--shadow-sm);
+}
+details.collapsible summary {
+  font-weight: 600;
+  cursor: pointer;
+  padding: var(--space-2);
+  color: var(--gray-800);
+  list-style: none;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  user-select: none;
+}
+details.collapsible summary::-webkit-details-marker { display: none; }
+details.collapsible summary::before {
+  content: "▸";
+  display: inline-block;
+  color: var(--gray-400);
+  transition: transform var(--t-base);
+}
+details.collapsible[open] summary::before { transform: rotate(90deg); }
+
+/* ============ ⑨ filter bar / chip ============ */
+.filter-bar {
+  display: flex;
+  gap: var(--space-2);
+  padding: var(--space-3) 0;
+  border-bottom: 1px solid var(--gray-200);
+  flex-wrap: wrap;
+  align-items: center;
+}
+.filter-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  border-radius: var(--radius-full);
+  border: 1px solid var(--gray-300);
+  background: #fff;
+  cursor: pointer;
+  font-size: var(--text-sm);
+  font-weight: 500;
+  color: var(--gray-700);
+  transition: all var(--t-fast);
+  user-select: none;
+}
+.filter-chip:hover {
+  border-color: var(--gray-400);
+  color: var(--gray-900);
+  background: var(--gray-50);
+}
+.filter-chip.active {
+  color: #fff;
+  font-weight: 600;
+  box-shadow: var(--shadow-sm);
+}
+.filter-chip.active.upstream {
+  background: var(--rec-500); border-color: var(--rec-500);
+}
+.filter-chip.active.downstream {
+  background: var(--dsl-500); border-color: var(--dsl-500);
+}
+.filter-clear {
+  margin-left: auto;
+  color: var(--gray-500);
+  cursor: pointer;
+  font-size: var(--text-sm);
+  padding: 4px 10px;
+  border-radius: var(--radius-md);
+  transition: background var(--t-fast), color var(--t-fast);
+}
+.filter-clear:hover {
+  background: var(--gray-100);
+  color: var(--gray-800);
+}
+
+/* ============ ⑩ demand bar ============ */
+.demand-bar {
+  background: linear-gradient(90deg, var(--rec-50), var(--gt-50));
+  border: 1px solid color-mix(in srgb, var(--rec-500) 12%, transparent);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+  margin: var(--space-4) 0;
+  font-size: var(--text-sm);
+  display: flex;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+  align-items: center;
+  color: var(--gray-700);
+}
+.demand-bar::before {
+  content: "";
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--rec-500);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--rec-500) 18%, transparent);
+  flex-shrink: 0;
+}
+.demand-bar a {
+  color: var(--rec-600);
+  border-bottom: 1px dotted var(--rec-300, color-mix(in srgb, var(--rec-500) 35%, transparent));
+}
+
+/* ============ ⑪ subpage layout ============ */
+.subpage-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(280px, 3fr);
+  gap: var(--space-5);
+  min-height: 560px;
+}
+.main-view {
+  background:
+    radial-gradient(80% 60% at 50% 50%, color-mix(in srgb, var(--gt-500) 3%, transparent), transparent 70%),
+    repeating-linear-gradient(0deg, transparent 0 32px, rgba(15, 23, 42, 0.012) 32px 33px),
+    repeating-linear-gradient(90deg, transparent 0 32px, rgba(15, 23, 42, 0.012) 32px 33px),
+    #fff;
+  border: 1px solid var(--gray-200);
+  border-radius: var(--radius-lg);
+  padding: 0;
+  box-shadow: var(--shadow-xs);
+  position: relative;
+  overflow: hidden;
+  min-height: clamp(440px, calc(100vh - 320px), 720px);
+}
+
+/* P6.3 mindmap stage：统一可拖+缩放容器（响应式高度） */
+.mindmap-stage {
+  position: relative;
+  width: 100%;
+  height: clamp(440px, calc(100vh - 320px), 720px);
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.mindmap-grid {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: 38% 24% 38%;
+  align-items: center;
+}
+.mindmap-grid > .tree-pane {
+  height: 100%;
+  position: relative;
+  z-index: 1;
+}
+.mindmap-grid > .center-pane {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  z-index: 2;
+  padding: 0 8px;
+  gap: 12px;
+}
+
+/* Stage toolbar (右上角控件) */
+.stage-toolbar {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  display: flex;
+  gap: 4px;
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid var(--gray-200);
+  border-radius: var(--radius-md);
+  padding: 4px;
+  box-shadow: var(--shadow-sm);
+  z-index: 10;
+}
+.stage-btn {
+  width: 28px; height: 28px;
+  border: none;
+  background: transparent;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  color: var(--gray-600);
+  font-size: 14px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: all var(--t-fast);
+  font-family: inherit;
+  padding: 0;
+  line-height: 1;
+}
+.stage-btn:hover {
+  background: var(--gray-100);
+  color: var(--gray-900);
+}
+.stage-btn.label {
+  width: auto;
+  padding: 0 8px;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  color: var(--gray-500);
+  cursor: default;
+}
+.stage-btn.label:hover { background: transparent; color: var(--gray-500); }
+.stage-toolbar .sep {
+  width: 1px;
+  background: var(--gray-200);
+  margin: 4px 2px;
+}
+
+.stage-hint {
+  position: absolute;
+  bottom: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 11px;
+  color: var(--gray-400);
+  background: rgba(255, 255, 255, 0.8);
+  padding: 4px 10px;
+  border-radius: var(--radius-full);
+  pointer-events: none;
+  z-index: 5;
+  backdrop-filter: blur(4px);
+}
+.company-panel {
+  background: #fff;
+  border: 1px solid var(--gray-200);
+  border-radius: var(--radius-lg);
+  padding: var(--space-5);
+  font-size: var(--text-sm);
+  box-shadow: var(--shadow-xs);
+  max-height: 600px;
+  overflow-y: auto;
+}
+.company-panel h3 {
+  color: var(--gray-900);
+  font-size: var(--text-lg);
+  margin: 0 0 var(--space-2);
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}
+.company-panel table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--text-sm);
+  margin-top: var(--space-2);
+}
+.company-panel th,
+.company-panel td {
+  padding: 8px var(--space-2);
+  border-bottom: 1px solid var(--gray-100);
+  text-align: left;
+}
+.company-panel th {
+  background: var(--gray-50);
+  color: var(--gray-600);
+  font-weight: 600;
+  font-size: var(--text-xs);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.company-panel tr:last-child td { border-bottom: none; }
+.company-panel a:hover { text-decoration: underline; }
+
+/* 滚动条 */
+.company-panel::-webkit-scrollbar { width: 8px; }
+.company-panel::-webkit-scrollbar-track { background: transparent; }
+.company-panel::-webkit-scrollbar-thumb {
+  background: var(--gray-200);
+  border-radius: var(--radius-full);
+}
+.company-panel::-webkit-scrollbar-thumb:hover { background: var(--gray-300); }
+
+/* ============ ⑫ tabs（子页顶部）============ */
+.tabs { display: flex; gap: var(--space-2); margin-bottom: var(--space-4); flex-wrap: wrap; }
+.tab {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 6px 14px;
+  border-radius: var(--radius-full);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  border: 1px solid var(--gray-200);
+  background: #fff;
+  color: var(--gray-600);
+  cursor: pointer;
+  transition: all var(--t-fast);
+  text-decoration: none;
+}
+.tab:hover {
+  border-color: var(--gray-300);
+  color: var(--gray-900);
+  background: var(--gray-50);
+}
+.tab.active {
+  color: #fff;
+  font-weight: 600;
+  box-shadow: var(--shadow-sm);
+}
+.tab.active.gt     { background: var(--gt-500); border-color: var(--gt-500); }
+.tab.active.rec    { background: var(--rec-500); border-color: var(--rec-500); }
+.tab.active.sofc   { background: var(--sofc-500); border-color: var(--sofc-500); }
+.tab.active.diesel { background: var(--dsl-500); border-color: var(--dsl-500); }
+.tab.disabled { opacity: 0.5; cursor: not-allowed; pointer-events: none; }
+
+/* 返回按钮 */
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--gray-500);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  padding: 4px 10px;
+  border-radius: var(--radius-md);
+  transition: all var(--t-fast);
+}
+.back-link:hover {
+  background: var(--gray-100);
+  color: var(--gray-800);
+}
+
+/* ============ ⑬ 公司面板专用 ============ */
+.panel-section { margin-top: var(--space-4); }
+.panel-label {
+  font-size: var(--text-xs);
+  font-weight: 600;
+  color: var(--gray-500);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  margin-bottom: var(--space-1);
+}
+.panel-content {
+  font-size: var(--text-sm);
+  color: var(--gray-700);
+  line-height: 1.65;
+}
+.panel-fin-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-2);
+  margin-top: var(--space-1);
+}
+.panel-fin-cell {
+  padding: var(--space-2) var(--space-3);
+  background: var(--gray-50);
+  border-radius: var(--radius-md);
+}
+.panel-fin-cell .k { font-size: var(--text-xs); color: var(--gray-500); }
+.panel-fin-cell .v {
+  font-size: var(--text-md);
+  font-weight: 600;
+  color: var(--gray-900);
+  font-variant-numeric: tabular-nums;
+}
+.panel-fin-cell .yoy {
+  font-size: var(--text-xs);
+  margin-left: 4px;
+}
+.panel-fin-cell .yoy.up    { color: var(--gt-600); }
+.panel-fin-cell .yoy.down  { color: var(--danger); }
+
+.country-badge {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 2px 8px;
+  border-radius: var(--radius-full);
+  font-size: var(--text-xs);
+  font-weight: 600;
+}
+.country-badge.cn {
+  background: var(--gt-50);
+  color: var(--gt-700);
+  border: 1px solid color-mix(in srgb, var(--gt-500) 30%, transparent);
+}
+.country-badge.global {
+  background: var(--gray-100);
+  color: var(--gray-700);
+  border: 1px solid var(--gray-300);
+}
+
+/* 跨子页角色 chip */
+.role-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: var(--space-2); }
+.role-chip {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 4px 10px;
+  background: #fff;
+  border: 1px solid var(--gray-200);
+  border-radius: var(--radius-full);
+  font-size: var(--text-xs);
+  color: var(--gray-700);
+  transition: all var(--t-fast);
+}
+.role-chip:hover {
+  border-color: var(--gray-400);
+  background: var(--gray-50);
+}
+.role-chip .ind {
+  width: 8px; height: 8px; border-radius: 50%;
+}
+
+/* ============ ⑭ 通用表格美化 ============ */
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--text-sm);
+  margin-top: var(--space-3);
+}
+.data-table thead tr {
+  background: var(--gray-50);
+}
+.data-table th {
+  padding: var(--space-3) var(--space-3);
+  text-align: left;
+  font-size: var(--text-xs);
+  font-weight: 600;
+  color: var(--gray-600);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  border-bottom: 2px solid var(--gray-200);
+}
+.data-table td {
+  padding: var(--space-3) var(--space-3);
+  border-bottom: 1px solid var(--gray-100);
+  color: var(--gray-700);
+  vertical-align: top;
+}
+.data-table tr:hover td { background: var(--gray-50); }
+.data-table tr:last-child td { border-bottom: none; }
+.data-table .row-label {
+  color: var(--gray-900);
+  font-weight: 600;
+}
+
+/* ============ ⑮ footer ============ */
+footer {
+  padding: var(--space-6) 0;
+  border-top: 1px solid var(--gray-200);
+  margin-top: var(--space-12);
+  color: var(--gray-500);
+  font-size: var(--text-sm);
+  line-height: 1.8;
+}
+footer a {
+  color: var(--rec-600);
+  border-bottom: 1px dotted color-mix(in srgb, var(--rec-500) 30%, transparent);
+}
+
+/* ============ ⑯ utility ============ */
+.muted   { color: var(--gray-500); }
+.faint   { color: var(--gray-400); }
+.strong  { color: var(--gray-900); font-weight: 600; }
+.center  { text-align: center; }
+.right   { text-align: right; }
+.row     { display: flex; gap: var(--space-2); align-items: center; }
+.col     { display: flex; gap: var(--space-2); flex-direction: column; }
+.gap-3   { gap: var(--space-3); }
+.gap-4   { gap: var(--space-4); }
+.mt-2    { margin-top: var(--space-2); }
+.mt-4    { margin-top: var(--space-4); }
+.mt-6    { margin-top: var(--space-6); }
+
+/* 响应式断点 */
+@media (max-width: 1024px) {
+  .container { padding: var(--space-6) var(--space-4); }
+  .kpi-row { grid-template-columns: repeat(2, 1fr); }
+  .subpage-layout { grid-template-columns: 1fr; }
+  .company-panel { max-height: none; }
+}
+@media (max-width: 640px) {
+  h1 { font-size: var(--text-2xl); }
+  h2 { font-size: var(--text-lg); }
+  .kpi-row { grid-template-columns: 1fr; }
+  .cards-grid { grid-template-columns: 1fr; }
+  .hero { grid-template-columns: 1fr; }
+  .hero-meta { text-align: left; }
+}
+
+/* 打印优化 */
+@media print {
+  body { background: #fff; }
+  .filter-bar, .main-view::after { display: none; }
+  details.collapsible[open] { box-shadow: none; }
+}
+
+</style>
+<script src="https://cdn.jsdelivr.net/npm/echarts@5.5.0/dist/echarts.min.js"></script>
+</head>
+<body>
+<div class="container">
+
+  <div class="row" style="margin-bottom:var(--space-2)">
+    <a href="index.html" class="back-link">← 返回首页</a>
+  </div>
+  <h1>柴油发电机产业链</h1>
+  <p class="subtitle">N+1 / 2N 备用电源 · 100MW DC 配 100-200MW 柴发 · 大缸径化 · 潍柴 4250kW 全球最大</p>
+
+  <div class="tabs">
+    <a href="gas_turbine.html" class="tab">燃气轮机</a>
+    <a href="reciprocating.html" class="tab">燃气往复机</a>
+    <a href="sofc.html" class="tab">SOFC</a>
+    <span class="tab active diesel">● 柴油发电机</span>
+  </div>
+
+  <div class="filter-bar" id="filter-bar">
+    <span class="filter-chip" data-dim="segment">环节 ▾</span>
+    <span class="filter-chip" data-dim="subsegment">子环节 ▾</span>
+    <span class="filter-chip" data-dim="country">国别 ▾</span>
+    <span class="filter-chip" data-dim="listed">是否上市 ▾</span>
+    <span class="filter-clear" id="filter-clear">清空筛选</span>
+    <span class="filter-clear" id="reset-view" title="重置 mind map 视角">↻ 重置视图</span>
+  </div>
+
+  <div class="demand-bar" id="demand-bar">
+    <span>数据中心 N+1 / 2N 冗余备用 → 100MW DC 配 100-200MW 柴发 → 潍柴 4250kW 全球最大</span>
+    <span style="margin-left:auto" id="demand-kpi-chips"></span>
+  </div>
+
+  <div class="subpage-layout">
+    <div class="main-view">
+      <div class="mindmap-stage" id="mindmap-stage">
+        <div class="mindmap-grid">
+          <div class="tree-pane" id="upstream-tree"></div>
+          <div class="center-pane" id="center-block"></div>
+          <div class="tree-pane" id="downstream-tree"></div>
+        </div>
+        <div class="stage-toolbar">
+          <button class="stage-btn" data-stage-zoom-out title="缩小">−</button>
+          <button class="stage-btn label" data-stage-zoom>100%</button>
+          <button class="stage-btn" data-stage-zoom-in title="放大">+</button>
+          <span class="sep"></span>
+          <button class="stage-btn" data-stage-reset title="重置视图">↻</button>
+        </div>
+        <div class="stage-hint">拖动空白处平移整张图 · 滚轮缩放</div>
+      </div>
+    </div>
+    <div class="company-panel" id="company-panel">
+      <div style="color:var(--gray-400);text-align:center;padding:48px 16px;font-size:13px">
+        <div style="font-size:32px;opacity:0.4;margin-bottom:12px">○</div>
+        点击节点查看详情
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    <p>数据来源：<span style="color:#aaa">4 电源对比 md（仓库内）</span> · 节点结构基于 IFind 柴油发电机组产业链 xlsx + 研报合成</p>
+  </footer>
+</div>
+
+<script type="module">
+// ===== inlined common.js =====
+// 燃机产业图谱/assets/common.js
+// P6 视觉打磨版 — panel 重设计 + 设计 token 类
+
+// ============ 4 电源色卡（与 styles.css 同步）============
+const POWER_COLORS = {
+  gas_turbine:   "#10B981",
+  reciprocating: "#3B82F6",
+  sofc:          "#8B5CF6",
+  diesel:        "#F59E0B",
+};
+
+const POWER_NAMES = {
+  gas_turbine:   "燃气轮机",
+  reciprocating: "燃气往复机",
+  sofc:          "SOFC",
+  diesel:        "柴油发电机",
+};
+
+// ============ JSON fetch 封装 ============
+async function fetchJSON(path) {
+  const resp = await fetch(path);
+  if (!resp.ok) throw new Error(`Failed to load ${path}: ${resp.status}`);
+  return await resp.json();
+}
+
+async function loadAllData(dataDir = "data") {
+  const [companies, dataPoints] = await Promise.all([
+    fetchJSON(`${dataDir}/companies.json`),
+    fetchJSON(`${dataDir}/data_points.json`),
+  ]);
+  return {
+    companies: companies.companies,
+    dataPoints: dataPoints.data_points,
+  };
+}
+
+async function loadAllValueChains(dataDir = "data") {
+  const types = ["gas_turbine", "reciprocating", "sofc", "diesel"];
+  const all = await Promise.all(types.map(t => fetchJSON(`${dataDir}/value_chain_${t}.json`)));
+  return Object.fromEntries(types.map((t, i) => [t, all[i]]));
+}
+
+// ============ 公司查找 ============
+function findCompanyById(companies, id) {
+  return companies.find(c => c.id === id) || null;
+}
+
+function findCompaniesByIds(companies, ids) {
+  return ids.map(id => findCompanyById(companies, id)).filter(Boolean);
+}
+
+// ============ 跨子页角色提取 ============
+function findCompanyRoles(companyId, allValueChains) {
+  const roles = [];
+  for (const [power, vc] of Object.entries(allValueChains || {})) {
+    function walk(node, segId, parentSubseg) {
+      if (!node) return;
+      const nextSeg = node.level === 1 ? node.id : segId;
+      const nextSub = node.level === 2 ? node.id : (node.level === 3 ? parentSubseg : parentSubseg);
+      if (Array.isArray(node.company_ids) && node.company_ids.includes(companyId)) {
+        roles.push({ power, segment: nextSeg, subsegment: node.id, name: node.name });
+      }
+      (node.children || []).forEach(c => walk(c, nextSeg, nextSub));
+      (node.subnodes || []).forEach(c => walk(c, nextSeg, nextSub));
+    }
+    walk(vc.center, "CENTER", null);
+    (vc.upstream || []).forEach(s => walk(s, s.id, null));
+    (vc.downstream || []).forEach(s => walk(s, s.id, null));
+  }
+  return roles;
+}
+
+// ============ helper：yoy 上下箭头 ============
+function yoyTag(v) {
+  if (v == null) return "";
+  const num = Number(v);
+  if (Number.isNaN(num)) return `<span class="yoy">${v}%</span>`;
+  if (num > 0) return `<span class="yoy up">↑ ${num}%</span>`;
+  if (num < 0) return `<span class="yoy down">↓ ${Math.abs(num)}%</span>`;
+  return `<span class="yoy">0%</span>`;
+}
+
+function fmtNum(v, suffix = "") {
+  return v == null ? "—" : `${v}${suffix}`;
+}
+
+// ============ 公司面板渲染 ============
+function renderCompanyPanel(container, company, opts = {}) {
+  if (!company) {
+    container.innerHTML = `
+      <div style="color:var(--gray-400);text-align:center;padding:48px 16px;font-size:13px">
+        <div style="font-size:32px;opacity:0.4;margin-bottom:12px">○</div>
+        点击节点查看详情
+      </div>`;
+    return;
+  }
+
+  const f = company.financials || {};
+  const allNull = f.revenue_yi == null && f.net_profit_yi == null
+                  && f.gross_margin_pct == null && f.market_cap_yi == null;
+
+  const isCN = company.country === "中国";
+  const countryBadge = isCN
+    ? `<span class="country-badge cn">中国 A 股</span>`
+    : `<span class="country-badge global">${company.country || "海外"}</span>`;
+
+  // 财务 4-grid
+  const finBlock = allNull
+    ? `<div style="color:var(--gray-400);font-style:italic;padding:8px 0">财务数据待补（${company.report_period || "—"}）</div>`
+    : `
+      <div class="panel-fin-grid">
+        <div class="panel-fin-cell">
+          <div class="k">营收</div>
+          <div class="v">${fmtNum(f.revenue_yi)} <span style="font-size:var(--text-xs);font-weight:400;color:var(--gray-500)">亿</span></div>
+          ${yoyTag(f.revenue_yoy_pct)}
+        </div>
+        <div class="panel-fin-cell">
+          <div class="k">归母净利</div>
+          <div class="v">${fmtNum(f.net_profit_yi)} <span style="font-size:var(--text-xs);font-weight:400;color:var(--gray-500)">亿</span></div>
+          ${yoyTag(f.net_profit_yoy_pct)}
+        </div>
+        <div class="panel-fin-cell">
+          <div class="k">毛利率</div>
+          <div class="v">${fmtNum(f.gross_margin_pct, "%")}</div>
+        </div>
+        <div class="panel-fin-cell">
+          <div class="k">市值</div>
+          <div class="v">${fmtNum(f.market_cap_yi)} <span style="font-size:var(--text-xs);font-weight:400;color:var(--gray-500)">亿</span></div>
+        </div>
+      </div>
+      <div style="font-size:var(--text-xs);color:var(--gray-400);margin-top:6px">报告期 ${company.report_period || "—"}</div>
+    `;
+
+  // 跨子页角色
+  let rolesBlock = "";
+  if (opts.allValueChains) {
+    const roles = findCompanyRoles(company.id, opts.allValueChains);
+    if (roles.length > 0) {
+      const grouped = {};
+      roles.forEach(r => {
+        grouped[r.power] = grouped[r.power] || new Set();
+        grouped[r.power].add(r.name);
+      });
+      rolesBlock = `
+        <div class="panel-section">
+          <div class="panel-label">在 4 类电源中的角色</div>
+          <div class="role-chips">
+            ${Object.entries(grouped).map(([p, names]) => `
+              <span class="role-chip" title="${POWER_NAMES[p] || p}">
+                <span class="ind" style="background:${POWER_COLORS[p] || "#888"}"></span>
+                <strong>${POWER_NAMES[p] || p}</strong>
+                <span style="color:var(--gray-500)">·</span>
+                ${[...names].join(" / ")}
+              </span>
+            `).join("")}
+          </div>
+        </div>`;
+    }
+  }
+
+  container.innerHTML = `
+    <h3>
+      ${company.name}
+      ${company.ticker ? `<span style="color:var(--gray-500);font-size:var(--text-sm);font-weight:500;font-family:var(--font-mono)">${company.ticker}</span>` : ""}
+      ${countryBadge}
+    </h3>
+    <div style="color:var(--gray-500);font-size:var(--text-xs);margin-bottom:var(--space-3)">
+      ${company.tier || "—"} · ${company.is_listed ? "上市" : "未上市"}
+    </div>
+
+    ${company.description_short ? `
+      <div class="panel-section">
+        <div class="panel-label">主业</div>
+        <div class="panel-content">${company.description_short}</div>
+      </div>` : ""}
+
+    ${company.key_business_points ? `
+      <div class="panel-section">
+        <div class="panel-label">业务要点</div>
+        <div class="panel-content">${company.key_business_points}</div>
+      </div>` : ""}
+
+    <div class="panel-section">
+      <div class="panel-label">财报</div>
+      ${finBlock}
+    </div>
+
+    ${company.key_orders_milestones ? `
+      <div class="panel-section">
+        <div class="panel-label">关键订单 / 里程碑</div>
+        <div class="panel-content">${company.key_orders_milestones}</div>
+      </div>` : ""}
+
+    ${rolesBlock}
+
+    ${company.research_meta?.transmission_directness ? `
+      <div class="panel-section">
+        <div class="panel-label">研究框架</div>
+        <div class="panel-content" style="display:flex;gap:12px;flex-wrap:wrap">
+          <span><span style="color:var(--gray-500)">传导直接性</span> <strong>${company.research_meta.transmission_directness}</strong></span>
+          <span><span style="color:var(--gray-500)">证据级别</span> <strong>${company.research_meta.evidence_level}</strong></span>
+        </div>
+      </div>` : ""}
+  `;
+}
+
+// ============ 子环节面板渲染 ============
+function renderSubsegmentPanel(container, subsegment, companies) {
+  if (!subsegment) {
+    container.innerHTML = `
+      <div style="color:var(--gray-400);text-align:center;padding:48px 16px;font-size:13px">
+        <div style="font-size:32px;opacity:0.4;margin-bottom:12px">○</div>
+        点击节点查看详情
+      </div>`;
+    return;
+  }
+  const refCompanies = findCompaniesByIds(companies, subsegment.company_ids || []);
+
+  const tableRows = refCompanies.map((c, i) => `
+    <tr>
+      <td style="color:var(--gray-400);width:24px">${i + 1}</td>
+      <td>
+        <span style="color:${c.country === '中国' ? 'var(--gray-900)' : 'var(--gray-600)'};font-weight:${c.country === '中国' ? 600 : 500}">${c.name}</span>
+        ${c.country !== '中国' ? `<span style="color:var(--gray-400);font-size:var(--text-xs);margin-left:4px">海外</span>` : ""}
+      </td>
+      <td style="color:var(--gray-500);font-family:var(--font-mono);font-size:var(--text-xs)">${c.ticker || "—"}</td>
+    </tr>
+  `).join("");
+
+  // 节点头部 chip 区
+  const headerChips = [];
+  if (subsegment.value_share_pct) {
+    const v = subsegment.value_share_pct.toString();
+    headerChips.push(`<span class="role-chip"><span class="ind" style="background:var(--gt-500)"></span>占比 ${v}${v.includes("%") || v.includes("*") ? "" : "%"}</span>`);
+  }
+  if (subsegment.china_participation) {
+    headerChips.push(`<span class="role-chip"><span class="ind" style="background:var(--rec-500)"></span>国产 ${subsegment.china_participation}</span>`);
+  }
+  if (subsegment.china_share_pct !== undefined) {
+    headerChips.push(`<span class="role-chip"><span class="ind" style="background:var(--gt-500)"></span>中国 ~${subsegment.china_share_pct}% / 海外 ~${100 - subsegment.china_share_pct}%</span>`);
+  }
+
+  container.innerHTML = `
+    <h3>${subsegment.name}</h3>
+    <div style="color:var(--gray-500);font-size:var(--text-xs);font-family:var(--font-mono);margin-bottom:var(--space-3)">
+      level ${subsegment.level || (subsegment.subnodes ? "center" : "—")} · ${subsegment.id}
+    </div>
+
+    ${headerChips.length ? `<div class="role-chips" style="margin-bottom:var(--space-3)">${headerChips.join("")}</div>` : ""}
+
+    ${subsegment.description ? `
+      <div class="panel-section">
+        <div class="panel-label">说明</div>
+        <div class="panel-content">${subsegment.description}</div>
+      </div>` : ""}
+
+    ${subsegment.performance_specs ? `
+      <div class="panel-section">
+        <div class="panel-label">性能参数</div>
+        <div class="panel-fin-grid" style="grid-template-columns:1fr">
+          ${Object.entries(subsegment.performance_specs).map(([k, v]) => `
+            <div class="panel-fin-cell" style="display:flex;justify-content:space-between;align-items:center;padding:8px 12px">
+              <span class="k" style="font-size:var(--text-xs);color:var(--gray-500)">${k}</span>
+              <span style="font-weight:600;color:var(--gray-900);font-variant-numeric:tabular-nums">${v}</span>
+            </div>
+          `).join("")}
+        </div>
+      </div>` : ""}
+
+    ${subsegment.key_products ? `
+      <div class="panel-section">
+        <div class="panel-label">代表产品 / 型号</div>
+        <ul class="panel-content" style="margin:6px 0 0 18px;line-height:1.8">
+          ${subsegment.key_products.map(p => `<li>${p}</li>`).join("")}
+        </ul>
+      </div>` : ""}
+
+    ${subsegment.case_studies ? `
+      <div class="panel-section">
+        <div class="panel-label">关键案例 / 订单</div>
+        <ul class="panel-content" style="margin:6px 0 0 18px;line-height:1.8">
+          ${subsegment.case_studies.map(c => `<li>${c}</li>`).join("")}
+        </ul>
+      </div>` : ""}
+
+    ${subsegment.key_tech ? `
+      <div class="panel-section">
+        <div class="panel-label">关键技术</div>
+        <div class="role-chips">
+          ${subsegment.key_tech.map(t => `<span class="role-chip" style="background:var(--gray-50)">${t}</span>`).join("")}
+        </div>
+      </div>` : ""}
+
+    ${refCompanies.length > 0 ? `
+      <div class="panel-section">
+        <div class="panel-label">参与公司（${refCompanies.length}）</div>
+        <table style="width:100%;border-collapse:collapse;font-size:var(--text-sm);margin-top:6px">
+          ${tableRows}
+        </table>
+      </div>` : `
+      <div class="panel-section">
+        <div style="color:var(--gray-400);font-style:italic;font-size:var(--text-sm)">该节点暂无关联公司</div>
+      </div>`}
+  `;
+}
+
+// ============ Demand bar 数据点 chip 渲染 ============
+function renderDemandBar(chipsEl, demandIds, dataPoints) {
+  if (!chipsEl) return;
+  chipsEl.innerHTML = (demandIds || []).map(id => {
+    const dp = dataPoints.find(d => d.id === id);
+    if (!dp) return "";
+    const display = `${dp.metric_name || id} <strong>${dp.value ?? ""}${dp.unit || ""}</strong>`;
+    const tip = `${dp.source_org || ""}${dp.note ? " | " + dp.note : ""}`;
+    if (dp.source_url) {
+      return `<a href="${dp.source_url}" target="_blank" rel="noopener" style="margin-right:12px" title="${tip}">${display}</a>`;
+    }
+    return `<span style="color:var(--gray-600);margin-right:12px" title="${tip}">${display}</span>`;
+  }).join("");
+}
+
+// ============ Filter URL 状态管理 ============
+function getFilterFromURL() {
+  const params = new URLSearchParams(window.location.search);
+  return {
+    segment: params.get("segment") || "",
+    subsegment: params.get("subsegment") || "",
+    country: params.get("country") || "",
+    listed: params.get("listed") || "",
+    selectedCompany: params.get("company") || "",
+    selectedSubsegment: params.get("sub") || "",
+  };
+}
+
+function setFilterToURL(filter) {
+  const params = new URLSearchParams();
+  if (filter.segment) params.set("segment", filter.segment);
+  if (filter.subsegment) params.set("subsegment", filter.subsegment);
+  if (filter.country) params.set("country", filter.country);
+  if (filter.listed) params.set("listed", filter.listed);
+  if (filter.selectedCompany) params.set("company", filter.selectedCompany);
+  if (filter.selectedSubsegment) params.set("sub", filter.selectedSubsegment);
+  const qs = params.toString();
+  history.replaceState(null, "", qs ? `?${qs}` : window.location.pathname);
+}
+
+
+// ===== inlined stage_pan.js =====
+// 燃机产业图谱/assets/stage_pan.js
+// P6.3 重写：解决 ECharts canvas 上 click + drag 冲突
+// 核心原则：
+//   1. mousedown 不立刻 preventDefault、不立刻 isDragging（保留 ECharts click 派发链）
+//   2. mousemove 累计位移 > 4px 才进入 dragging 状态
+//   3. 拖动结束后 250ms 内 wasJustDragging() 返回 true，外层 click handler 据此屏蔽误触
+//   4. wheel 在 stage 上接管（ECharts roam 已关）
+
+const DRAG_THRESHOLD = 4;
+const POST_DRAG_CLICK_BLOCK_MS = 250;
+
+function makePannable(stageEl, options = {}) {
+  const inner = stageEl.querySelector(".mindmap-grid");
+  if (!inner) {
+    console.warn("makePannable: .mindmap-grid 未找到");
+    return { reset: () => {}, getScale: () => 1, wasJustDragging: () => false, destroy: () => {} };
+  }
+
+  const minScale = options.minScale ?? 0.5;
+  const maxScale = options.maxScale ?? 1.6;   // 限制上限：canvas 缩放过大会糊
+
+  let scale = 1, x = 0, y = 0;
+  let pending = null;       // mousedown 起点暂存（不等于 dragging）
+  let isDragging = false;
+  let lastDragEndAt = 0;
+  let touchPending = null;
+
+  function apply() {
+    inner.style.transform = `translate(${x}px, ${y}px) scale(${scale})`;
+    if (options.onChange) options.onChange({ scale, x, y });
+  }
+
+  inner.style.transformOrigin = "center center";
+  inner.style.willChange = "transform";
+  inner.style.transition = "transform 60ms linear";
+  stageEl.style.cursor = "grab";
+
+  function shouldIgnore(target) {
+    return target.closest("[data-subnode-id], .stage-toolbar, a, button, .filter-bar, .demand-bar");
+  }
+
+  // ===== mouse =====
+  function onMouseDown(e) {
+    if (e.button !== 0) return;
+    if (shouldIgnore(e.target)) return;
+    // 关键：不 preventDefault，不立刻 setDragging
+    pending = { mx: e.clientX, my: e.clientY, sx: x, sy: y };
+  }
+
+  function onMouseMove(e) {
+    if (!pending) return;
+    const dx = e.clientX - pending.mx;
+    const dy = e.clientY - pending.my;
+    if (!isDragging) {
+      if (Math.hypot(dx, dy) < DRAG_THRESHOLD) return;
+      // 越过阈值，正式进入 dragging
+      isDragging = true;
+      inner.style.transition = "none";
+      stageEl.style.cursor = "grabbing";
+    }
+    x = pending.sx + dx;
+    y = pending.sy + dy;
+    apply();
+  }
+
+  function onMouseUp() {
+    if (!pending) return;
+    const wasDragging = isDragging;
+    pending = null;
+    isDragging = false;
+    if (wasDragging) {
+      lastDragEndAt = Date.now();
+      stageEl.style.cursor = "grab";
+      inner.style.transition = "transform 60ms linear";
+    }
+  }
+
+  // ===== touch =====
+  function onTouchStart(e) {
+    if (e.touches.length !== 1) return;
+    if (shouldIgnore(e.target)) return;
+    touchPending = { mx: e.touches[0].clientX, my: e.touches[0].clientY, sx: x, sy: y };
+  }
+
+  function onTouchMove(e) {
+    if (!touchPending || e.touches.length !== 1) return;
+    const dx = e.touches[0].clientX - touchPending.mx;
+    const dy = e.touches[0].clientY - touchPending.my;
+    if (!isDragging) {
+      if (Math.hypot(dx, dy) < DRAG_THRESHOLD) return;
+      isDragging = true;
+      inner.style.transition = "none";
+    }
+    x = touchPending.sx + dx;
+    y = touchPending.sy + dy;
+    apply();
+    e.preventDefault();
+  }
+
+  function onTouchEnd() {
+    if (!touchPending) return;
+    const wasDragging = isDragging;
+    touchPending = null;
+    isDragging = false;
+    if (wasDragging) {
+      lastDragEndAt = Date.now();
+      inner.style.transition = "transform 60ms linear";
+    }
+  }
+
+  // ===== wheel zoom =====
+  function onWheel(e) {
+    if (e.target.closest(".stage-toolbar")) return;
+    e.preventDefault();
+    const delta = -Math.sign(e.deltaY) * 0.08;
+    const newScale = Math.max(minScale, Math.min(maxScale, scale * (1 + delta)));
+    if (newScale === scale) return;
+    // 以鼠标在 stage 中的相对位置为缩放锚点（保持锚点像素不动）
+    const rect = stageEl.getBoundingClientRect();
+    const mx = e.clientX - rect.left - rect.width / 2;
+    const my = e.clientY - rect.top - rect.height / 2;
+    const ratio = newScale / scale;
+    x = mx - (mx - x) * ratio;
+    y = my - (my - y) * ratio;
+    scale = newScale;
+    apply();
+  }
+
+  stageEl.addEventListener("mousedown", onMouseDown);
+  document.addEventListener("mousemove", onMouseMove);
+  document.addEventListener("mouseup", onMouseUp);
+  stageEl.addEventListener("touchstart", onTouchStart, { passive: true });
+  stageEl.addEventListener("touchmove", onTouchMove, { passive: false });
+  stageEl.addEventListener("touchend", onTouchEnd);
+  stageEl.addEventListener("wheel", onWheel, { passive: false });
+
+  return {
+    reset: () => {
+      scale = 1; x = 0; y = 0;
+      apply();
+      stageEl.style.cursor = "grab";
+      inner.style.transition = "transform 200ms cubic-bezier(0.4, 0, 0.2, 1)";
+      setTimeout(() => { inner.style.transition = "transform 60ms linear"; }, 220);
+    },
+    zoomIn:  () => { scale = Math.min(maxScale, scale * 1.15); apply(); },
+    zoomOut: () => { scale = Math.max(minScale, scale * 0.87); apply(); },
+    setZoom: s => { scale = Math.max(minScale, Math.min(maxScale, s)); apply(); },
+    getScale: () => scale,
+    wasJustDragging: () => Date.now() - lastDragEndAt < POST_DRAG_CLICK_BLOCK_MS,
+    destroy: () => {
+      stageEl.removeEventListener("mousedown", onMouseDown);
+      document.removeEventListener("mousemove", onMouseMove);
+      document.removeEventListener("mouseup", onMouseUp);
+      stageEl.removeEventListener("touchstart", onTouchStart);
+      stageEl.removeEventListener("touchmove", onTouchMove);
+      stageEl.removeEventListener("touchend", onTouchEnd);
+      stageEl.removeEventListener("wheel", onWheel);
+    },
+  };
+}
+
+
+// ===== inlined mindmap_view.js =====
+// 燃机产业图谱/assets/mindmap_view.js
+// P6.2 视觉打磨版 v2 — 统一 stage pan/zoom + label 白底防重叠
+
+const DEFAULT_COLORS = { up: "#3B82F6", down: "#F59E0B", center: "#10B981" };
+
+function hexAlpha(hex, alpha) {
+  const m = /^#([0-9a-f]{6})$/i.exec(hex);
+  if (!m) return hex;
+  const n = parseInt(m[1], 16);
+  return `rgba(${(n>>16)&255}, ${(n>>8)&255}, ${n&255}, ${alpha})`;
+}
+
+function toEChartsTree(rootName, segments, side, companies, accentColor) {
+  return {
+    name: rootName,
+    children: segments.map(s => convertNode(s, side, companies, accentColor, 1)),
+    _meta: { type: "root", side },
+    itemStyle: { opacity: 0 },
+    label: { show: false },
+  };
+}
+
+function convertNode(node, side, companies, accentColor, depth) {
+  const result = {
+    name: node.name,
+    _meta: { ...node, side, type: "subsegment" },
+    symbolSize: depth === 1 ? 14 : depth === 2 ? 11 : 9,
+    itemStyle: {
+      color: depth === 1 ? accentColor : hexAlpha(accentColor, 0.7),
+      borderColor: "#fff",
+      borderWidth: 2,
+      shadowBlur: depth === 1 ? 8 : 4,
+      shadowColor: hexAlpha(accentColor, 0.25),
+    },
+    label: {
+      fontSize: depth === 1 ? 13 : 12,
+      fontWeight: depth === 1 ? 700 : 500,
+      color: depth === 1 ? "#0F172A" : "#334155",
+      backgroundColor: "rgba(255, 255, 255, 0.94)",
+      padding: [3, 7],
+      borderRadius: 4,
+    },
+  };
+  if (node.children && node.children.length) {
+    result.children = node.children.map(c => convertNode(c, side, companies, accentColor, depth + 1));
+  } else if (node.company_ids && node.company_ids.length) {
+    result.children = node.company_ids.map(id => {
+      const c = findCompanyById(companies, id);
+      const isCN = c?.country === "中国";
+      return {
+        name: c?.name || id,
+        _meta: { type: "company", id, side },
+        symbolSize: 8,
+        itemStyle: {
+          color: isCN ? accentColor : "#94A3B8",
+          borderColor: "#fff",
+          borderWidth: 1.5,
+        },
+        label: {
+          fontSize: 11,
+          color: isCN ? "#0F172A" : "#64748B",
+          fontWeight: isCN ? 500 : 400,
+          backgroundColor: "rgba(255, 255, 255, 0.94)",
+          padding: [2, 6],
+          borderRadius: 3,
+        },
+      };
+    });
+  }
+  return result;
+}
+
+function findSubsegmentById(valueChain, id) {
+  function walk(node) {
+    if (!node) return null;
+    if (node.id === id) return node;
+    const children = node.children || node.subnodes || [];
+    for (const c of children) {
+      const r = walk(c);
+      if (r) return r;
+    }
+    return null;
+  }
+  let r = walk(valueChain.center);
+  if (r) return r;
+  for (const seg of valueChain.upstream || []) {
+    r = walk(seg);
+    if (r) return r;
+  }
+  for (const seg of valueChain.downstream || []) {
+    r = walk(seg);
+    if (r) return r;
+  }
+  return null;
+}
+
+function makeTooltipFormatter(companies) {
+  return params => {
+    const meta = params.data._meta;
+    if (!meta) return "";
+    if (meta.type === "company") {
+      const c = findCompanyById(companies, meta.id);
+      if (!c) return `<div style="font-weight:600">${params.data.name}</div>`;
+      const fin = c.financials || {};
+      const rev = fin.revenue_yi != null ? `营收 <strong>${fin.revenue_yi}</strong> 亿` : "财务待补";
+      return `
+        <div style="font-weight:600;font-size:13px;margin-bottom:4px">${c.name} <span style="opacity:0.7;font-weight:400;margin-left:4px">${c.ticker || ""}</span></div>
+        <div style="font-size:11px;opacity:0.85">${c.country || "—"} · ${c.tier || "—"} · ${c.is_listed ? "上市" : "未上市"}</div>
+        <div style="font-size:11px;margin-top:4px;border-top:1px solid rgba(255,255,255,0.2);padding-top:4px">${rev}</div>
+        <div style="font-size:10px;opacity:0.6;margin-top:2px">点击查看详情 →</div>
+      `;
+    }
+    if (meta.type === "subsegment") {
+      const tag = [];
+      if (meta.value_share_pct) tag.push(`占比 ${meta.value_share_pct}%`);
+      if (meta.china_participation) tag.push(`国产 ${meta.china_participation}`);
+      const ncomp = (meta.company_ids || []).length;
+      if (ncomp) tag.push(`${ncomp} 家公司`);
+      return `
+        <div style="font-weight:600;font-size:13px;margin-bottom:4px">${meta.name}</div>
+        <div style="font-size:11px;opacity:0.85">${tag.join(" · ") || "—"}</div>
+        ${meta.description ? `<div style="font-size:11px;margin-top:4px;border-top:1px solid rgba(255,255,255,0.2);padding-top:4px;max-width:240px;line-height:1.5">${meta.description}</div>` : ""}
+        <div style="font-size:10px;opacity:0.6;margin-top:2px">点击查看详情 →</div>
+      `;
+    }
+    return params.data.name;
+  };
+}
+
+function initMindMap({ stageEl, upstreamEl, downstreamEl, centerEl, panelEl, valueChain, companies, colors, allValueChains }) {
+  const C = { ...DEFAULT_COLORS, ...(colors || {}) };
+  const center = valueChain.center;
+
+  // ============ 中心节点（更紧凑、不浮出 tree 区）============
+  centerEl.innerHTML = `
+    <div class="center-card" style="
+      width: 156px; height: 156px;
+      background: radial-gradient(circle at 30% 30%, ${hexAlpha(C.center, 0.95)}, ${C.center});
+      color: #fff;
+      border-radius: 50%;
+      display: flex; flex-direction: column; justify-content: center; align-items: center;
+      text-align: center;
+      box-shadow:
+        0 12px 28px -6px ${hexAlpha(C.center, 0.45)},
+        0 0 0 6px ${hexAlpha(C.center, 0.1)},
+        inset 0 -4px 8px rgba(0,0,0,0.08);
+      position: relative;
+      flex-shrink: 0;
+    ">
+      <div style="font-size: 11px; font-weight: 600; opacity: 0.78; letter-spacing: 0.06em; margin-bottom: 4px">整机 OEM</div>
+      <div style="font-size: 14px; font-weight: 700; padding: 0 12px; line-height: 1.3">${center.name}</div>
+      <div style="font-size: 10px; opacity: 0.85; margin-top: 4px">价值占比 <strong style="font-size:12px">${center.value_share_pct ? center.value_share_pct + (center.value_share_pct.toString().includes("%") ? "" : "%") : "—"}</strong></div>
+    </div>
+    <div class="center-subnodes" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px; width: 100%; max-width: 280px; max-height: 220px; overflow-y: auto; padding: 0 6px 4px; flex-shrink: 0; scrollbar-width: thin">
+      ${(center.subnodes || []).map(s => `
+        <div class="center-subnode" data-subnode-id="${s.id}" style="
+          background: rgba(255,255,255,0.95);
+          border: 1px solid ${hexAlpha(C.center, 0.35)};
+          color: ${C.center};
+          padding: 6px 8px;
+          border-radius: 7px;
+          font-size: 10.5px;
+          font-weight: 600;
+          cursor: pointer;
+          text-align: center;
+          transition: all 150ms cubic-bezier(0.4, 0, 0.2, 1);
+          line-height: 1.3;
+          box-shadow: 0 1px 2px rgba(15,23,42,0.04);
+        " title="${(s.description || s.name).replace(/"/g, "&quot;")}">${s.name}</div>
+      `).join("")}
+    </div>
+    <style>
+      .center-subnode:hover {
+        background: ${hexAlpha(C.center, 0.1)} !important;
+        border-color: ${C.center} !important;
+        transform: translateY(-1px);
+        box-shadow: 0 4px 8px ${hexAlpha(C.center, 0.2)} !important;
+      }
+      .center-subnode.selected {
+        background: ${C.center} !important;
+        color: #fff !important;
+        border-color: ${C.center} !important;
+        box-shadow: 0 4px 12px ${hexAlpha(C.center, 0.4)} !important;
+      }
+    </style>
+  `;
+
+  // ============ filter / 选中状态 ============
+  let currentFilter = getFilterFromURL();
+
+  function selectCompany(id) {
+    currentFilter.selectedCompany = id;
+    currentFilter.selectedSubsegment = "";
+    setFilterToURL(currentFilter);
+    centerEl.querySelectorAll(".center-subnode.selected").forEach(el => el.classList.remove("selected"));
+    const c = findCompanyById(companies, id);
+    renderCompanyPanel(panelEl, c, { allValueChains });
+  }
+
+  function selectSubsegment(node) {
+    currentFilter.selectedSubsegment = node.id;
+    currentFilter.selectedCompany = "";
+    setFilterToURL(currentFilter);
+    centerEl.querySelectorAll(".center-subnode").forEach(el => {
+      el.classList.toggle("selected", el.dataset.subnodeId === node.id);
+    });
+    renderSubsegmentPanel(panelEl, node, companies);
+  }
+
+  centerEl.querySelectorAll("[data-subnode-id]").forEach(el => {
+    el.addEventListener("click", e => {
+      e.stopPropagation();
+      const id = el.dataset.subnodeId;
+      const subnode = (center.subnodes || []).find(s => s.id === id);
+      if (subnode) selectSubsegment(subnode);
+    });
+  });
+
+  // ============ tree 通用配置（roam: false，由 stage 接管）============
+  const tooltipBase = {
+    trigger: "item",
+    triggerOn: "mousemove",
+    backgroundColor: "rgba(15, 23, 42, 0.95)",
+    borderWidth: 0,
+    padding: [8, 12],
+    textStyle: { color: "#fff", fontSize: 12, fontFamily: '-apple-system, "PingFang SC", "Microsoft YaHei", sans-serif' },
+    extraCssText: "border-radius: 8px; box-shadow: 0 8px 24px rgba(15,23,42,0.25); pointer-events: none;",
+    formatter: makeTooltipFormatter(companies),
+    confine: true,
+  };
+
+  const treeBase = {
+    type: "tree",
+    symbol: "circle",
+    initialTreeDepth: 2,
+    expandAndCollapse: true,
+    animationDuration: 480,
+    animationEasing: "cubicOut",
+    animationDurationUpdate: 320,
+    roam: false,                  // ← stage 统一接管
+    layout: "orthogonal",
+    edgeShape: "curve",
+    edgeForkPosition: "50%",
+    nodePadding: 14,
+    emphasis: {
+      focus: "relative",
+      itemStyle: { shadowBlur: 14, shadowColor: hexAlpha(C.center, 0.5) },
+      lineStyle: { width: 2.5, opacity: 1 },
+      label: { fontWeight: 700 },
+    },
+    label: {
+      verticalAlign: "middle",
+      fontFamily: '-apple-system, "PingFang SC", "Microsoft YaHei", sans-serif',
+    },
+    leaves: { label: { fontWeight: 400 } },
+  };
+
+  // ============ 上游 tree（RL：根在右）============
+  const upChart = echarts.init(upstreamEl, null, { renderer: "svg" });
+  upChart.setOption({
+    textStyle: { fontFamily: '-apple-system, "PingFang SC", "Microsoft YaHei", sans-serif' },
+    tooltip: tooltipBase,
+    series: [{
+      ...treeBase,
+      data: [toEChartsTree("上游", valueChain.upstream, "upstream", companies, C.up)],
+      orient: "RL",
+      top: "5%", bottom: "5%", left: "34%", right: "4%",
+      itemStyle: { color: C.up },
+      lineStyle: { color: hexAlpha(C.up, 0.45), curveness: 0.5, width: 1.5 },
+      label: { ...treeBase.label, position: "left", align: "right", distance: 8 },
+      leaves: { label: { color: C.up, fontWeight: 400 } },
+    }],
+  });
+  upChart.on("click", params => {
+    if (stageController?.wasJustDragging?.()) return;   // 拖动后 250ms 内不触发 click
+    const meta = params.data._meta;
+    if (!meta || meta.type === "root") return;
+    if (meta.type === "company") selectCompany(meta.id);
+    else if (meta.type === "subsegment") selectSubsegment(meta);
+  });
+
+  // ============ 下游 tree（LR）============
+  const downChart = echarts.init(downstreamEl, null, { renderer: "svg" });
+  downChart.setOption({
+    textStyle: { fontFamily: '-apple-system, "PingFang SC", "Microsoft YaHei", sans-serif' },
+    tooltip: tooltipBase,
+    series: [{
+      ...treeBase,
+      data: [toEChartsTree("下游", valueChain.downstream, "downstream", companies, C.down)],
+      orient: "LR",
+      top: "5%", bottom: "5%", left: "4%", right: "34%",
+      itemStyle: { color: C.down },
+      lineStyle: { color: hexAlpha(C.down, 0.45), curveness: 0.5, width: 1.5 },
+      label: { ...treeBase.label, position: "right", align: "left", distance: 8 },
+      leaves: { label: { color: C.down, fontWeight: 400 } },
+    }],
+  });
+  downChart.on("click", params => {
+    if (stageController?.wasJustDragging?.()) return;
+    const meta = params.data._meta;
+    if (!meta || meta.type === "root") return;
+    if (meta.type === "company") selectCompany(meta.id);
+    else if (meta.type === "subsegment") selectSubsegment(meta);
+  });
+
+  function resizeAll() {
+    upChart.resize();
+    downChart.resize();
+  }
+  window.addEventListener("resize", resizeAll);
+
+  // ============ Stage pan/zoom 接入 ============
+  let stageController = null;
+  if (stageEl) {
+    const zoomLabel = stageEl.querySelector("[data-stage-zoom]");
+    stageController = makePannable(stageEl, {
+      onChange: ({ scale }) => {
+        if (zoomLabel) zoomLabel.textContent = Math.round(scale * 100) + "%";
+      },
+    });
+    // toolbar wire
+    stageEl.querySelector("[data-stage-zoom-in]")?.addEventListener("click", e => {
+      e.stopPropagation();
+      stageController.zoomIn();
+    });
+    stageEl.querySelector("[data-stage-zoom-out]")?.addEventListener("click", e => {
+      e.stopPropagation();
+      stageController.zoomOut();
+    });
+    stageEl.querySelector("[data-stage-reset]")?.addEventListener("click", e => {
+      e.stopPropagation();
+      stageController.reset();
+    });
+    // 提示几秒后淡出
+    const hint = stageEl.querySelector(".stage-hint");
+    if (hint) {
+      setTimeout(() => {
+        hint.style.transition = "opacity 600ms ease";
+        hint.style.opacity = "0";
+        setTimeout(() => hint.remove(), 700);
+      }, 4000);
+    }
+  }
+
+  // ============ Filter chip 联动 ============
+  function applyFilter() {
+    setFilterToURL(currentFilter);
+    [{ chart: upChart, side: "upstream" }, { chart: downChart, side: "downstream" }].forEach(({ chart, side }) => {
+      const opt = chart.getOption();
+      const series = opt.series[0];
+      const sideHidden = currentFilter.segment && currentFilter.segment !== side;
+      function decorate(node) {
+        const meta = node._meta;
+        let opacity = 1;
+        if (sideHidden) opacity = 0.15;
+        if (meta?.type === "company") {
+          const c = findCompanyById(companies, meta.id);
+          if (currentFilter.country === "中国" && c?.country !== "中国") opacity = Math.min(opacity, 0.18);
+          if (currentFilter.country === "海外" && c?.country === "中国") opacity = Math.min(opacity, 0.18);
+          if (currentFilter.listed === "上市" && c && !c.is_listed) opacity = Math.min(opacity, 0.18);
+          if (currentFilter.listed === "未上市" && c && c.is_listed) opacity = Math.min(opacity, 0.18);
+        }
+        const newNode = { ...node, itemStyle: { ...(node.itemStyle || {}), opacity } };
+        if (node.label) newNode.label = { ...node.label, opacity };
+        if (node.children) newNode.children = node.children.map(decorate);
+        return newNode;
+      }
+      series.data = series.data.map(decorate);
+      chart.setOption({ series: [series] });
+    });
+  }
+
+  const SEG_LABELS = { "": "全部", upstream: "上游", downstream: "下游" };
+  const COUNTRY_LABELS = { "": "全部", "中国": "中国", "海外": "海外" };
+  const LISTED_LABELS = { "": "全部", "上市": "上市", "未上市": "未上市" };
+
+  function updateChipLabel(chip, dim) {
+    const labels = { segment: ["环节", SEG_LABELS], country: ["国别", COUNTRY_LABELS], listed: ["上市", LISTED_LABELS] };
+    const [label, map] = labels[dim] || [];
+    if (!label) return;
+    const v = currentFilter[dim] || "";
+    chip.textContent = `${label}: ${map[v] ?? "全部"} ▾`;
+    chip.classList.toggle("active", !!v);
+    chip.classList.remove("upstream", "downstream");
+    if (v) {
+      if (dim === "segment" && v === "downstream") chip.classList.add("downstream");
+      else chip.classList.add("upstream");
+    }
+  }
+
+  document.querySelectorAll(".filter-chip[data-dim]").forEach(chip => {
+    const dim = chip.dataset.dim;
+    updateChipLabel(chip, dim);
+    chip.addEventListener("click", () => {
+      if (dim === "segment") {
+        const cycle = ["", "upstream", "downstream"];
+        const i = cycle.indexOf(currentFilter.segment || "");
+        currentFilter.segment = cycle[(i + 1) % cycle.length];
+      } else if (dim === "subsegment") {
+        currentFilter.selectedSubsegment = "";
+        currentFilter.selectedCompany = "";
+        setFilterToURL(currentFilter);
+        centerEl.querySelectorAll(".center-subnode.selected").forEach(el => el.classList.remove("selected"));
+        renderCompanyPanel(panelEl, null);
+        return;
+      } else if (dim === "country") {
+        const cycle = ["", "中国", "海外"];
+        const i = cycle.indexOf(currentFilter.country || "");
+        currentFilter.country = cycle[(i + 1) % cycle.length];
+      } else if (dim === "listed") {
+        const cycle = ["", "上市", "未上市"];
+        const i = cycle.indexOf(currentFilter.listed || "");
+        currentFilter.listed = cycle[(i + 1) % cycle.length];
+      }
+      updateChipLabel(chip, dim);
+      applyFilter();
+    });
+  });
+
+  document.getElementById("reset-view")?.addEventListener("click", () => {
+    if (stageController) {
+      stageController.reset();
+    } else {
+      // fallback：用 history.replaceState 替代整页 reload，保留状态可恢复
+      history.replaceState({}, "", window.location.pathname);
+      currentFilter = { segment: "", subsegment: "", country: "", listed: "", selectedCompany: "", selectedSubsegment: "" };
+      renderCompanyPanel(panelEl, null);
+      applyFilter();
+    }
+  });
+
+  document.getElementById("filter-clear")?.addEventListener("click", () => {
+    currentFilter = { segment: "", subsegment: "", country: "", listed: "", selectedCompany: "", selectedSubsegment: "" };
+    document.querySelectorAll(".filter-chip[data-dim]").forEach(chip => {
+      chip.classList.remove("active", "upstream", "downstream");
+      const dim = chip.dataset.dim;
+      const labels = { segment: "环节 ▾", subsegment: "子环节 ▾", country: "国别 ▾", listed: "上市 ▾" };
+      chip.textContent = labels[dim] || chip.textContent;
+    });
+    centerEl.querySelectorAll(".center-subnode.selected").forEach(el => el.classList.remove("selected"));
+    renderCompanyPanel(panelEl, null);
+    applyFilter();
+  });
+
+  if (currentFilter.country || currentFilter.listed || currentFilter.segment) applyFilter();
+
+  if (currentFilter.selectedCompany) {
+    const c = findCompanyById(companies, currentFilter.selectedCompany);
+    if (c) renderCompanyPanel(panelEl, c, { allValueChains });
+  } else if (currentFilter.selectedSubsegment) {
+    const sub = findSubsegmentById(valueChain, currentFilter.selectedSubsegment);
+    if (sub) {
+      centerEl.querySelectorAll(".center-subnode").forEach(el => {
+        el.classList.toggle("selected", el.dataset.subnodeId === currentFilter.selectedSubsegment);
+      });
+      renderSubsegmentPanel(panelEl, sub, companies);
+    }
+  }
+}
+
+
+// ===== inlined data =====
+const data = {
+  companies: [{"id": "C01", "ticker": "000338.SZ", "ticker_hk": "2338.HK", "name": "潍柴动力", "tier": "核心深度", "country": "中国", "is_listed": true, "power_types": ["reciprocating"], "segment_ids": [], "primary_role_per_power": {}, "description_short": "商用车动力+大缸径发动机+智能物流龙头", "key_business_points": "2024大缸径销量8132台；2025前三季7700+台(+30%)", "report_period": "2025Q3", "financials": {"revenue_yi": 1705.71, "revenue_yoy_pct": 5.32, "net_profit_yi": 88.78, "net_profit_yoy_pct": 5.67, "gross_margin_pct": 19.5, "market_cap_yi": 2100.0}, "key_orders_milestones": "2025前三季数据中心产品900台(+300%);PSI持股46%订单排满12个月;中国移动2000kW订单市占率40%", "research_meta": {"transmission_directness": "", "evidence_level": "", "tracking_metrics": []}, "sources": []}, {"id": "C02", "ticker": "600875.SH", "ticker_hk": "1072.HK", "name": "东方电气", "tier": "核心深度", "country": "中国", "is_listed": true, "power_types": ["gas_turbine"], "segment_ids": [], "primary_role_per_power": {}, "description_short": "发电设备三大主力之一(煤电+水电+核电+风电+气电+氢能)", "key_business_points": "清洁高效能源装备订单占比37.59%", "report_period": "2025Q3", "financials": {"revenue_yi": 555.22, "revenue_yoy_pct": 16.03, "net_profit_yi": 29.66, "net_profit_yoy_pct": 13.02, "gross_margin_pct": 15.38, "market_cap_yi": 1500.0}, "key_orders_milestones": "2025H1新增生效订单654.85亿元(+16.78%);G50重燃出口哈萨克斯坦(2025-08)", "research_meta": {"transmission_directness": "", "evidence_level": "", "tracking_metrics": []}, "sources": []}, {"id": "C03", "ticker": "601727.SH", "ticker_hk": "2727.HK", "name": "上海电气", "tier": "核心深度", "country": "中国", "is_listed": true, "power_types": ["gas_turbine"], "segment_ids": [], "primary_role_per_power": {}, "description_short": "综合装备制造(能源装备+工业装备+集成服务)", "key_business_points": "H级GT36-S5与Ansaldo合作(50Hz全球首套)", "report_period": "2025Q3", "financials": {"revenue_yi": 822.76, "revenue_yoy_pct": 7.42, "net_profit_yi": 10.65, "net_profit_yoy_pct": 8.48, "gross_margin_pct": 18.18, "market_cap_yi": 1200.0}, "key_orders_milestones": "2014年收购Ansaldo 40%股权;2017年签H级联合开发MOU;闵行示范工程推进", "research_meta": {"transmission_directness": "", "evidence_level": "", "tracking_metrics": []}, "sources": []}, {"id": "C04", "ticker": "1133.HK", "ticker_hk": null, "name": "哈尔滨电气", "tier": "核心深度", "country": "中国", "is_listed": true, "power_types": ["gas_turbine"], "segment_ids": [], "primary_role_per_power": {}, "description_short": "发电设备制造(煤电+水电+核电+气电)", "key_business_points": "气电设备8.73亿元(-55.26%);新型电力装备占64%", "report_period": "2025年报", "financials": {"revenue_yi": 460.69, "revenue_yoy_pct": 18.98, "net_profit_yi": 26.66, "net_profit_yoy_pct": 58.15, "gross_margin_pct": null, "market_cap_yi": 800.0}, "key_orders_milestones": "工程总承包+贸易业务79.22亿元(+100.84%)", "research_meta": {"transmission_directness": "", "evidence_level": "", "tracking_metrics": []}, "sources": []}, {"id": "C05", "ticker": "603308.SH", "ticker_hk": null, "name": "应流股份", "tier": "核心深度", "country": "中国", "is_listed": true, "power_types": ["gas_turbine"], "segment_ids": [], "primary_role_per_power": {}, "description_short": "高端装备零部件(两机+军工+核电+油气)—全球Top3独立重燃叶片供应商", "key_business_points": "2024年燃气轮机接单+102.8%;2024年末两机在手12亿+", "report_period": "2025Q3", "financials": {"revenue_yi": 21.21, "revenue_yoy_pct": 11.02, "net_profit_yi": 2.94, "net_profit_yoy_pct": 29.59, "gross_margin_pct": 38.0, "market_cap_yi": 250.0}, "key_orders_milestones": "2025Q3合同负债2.06亿(+20%创新高);霍山两机产业园2026-06完工(投资11.5亿)", "research_meta": {"transmission_directness": "", "evidence_level": "", "tracking_metrics": []}, "sources": []}, {"id": "C06", "ticker": "600893.SH", "ticker_hk": null, "name": "航发动力", "tier": "一般", "country": "中国", "is_listed": true, "power_types": ["gas_turbine"], "segment_ids": [], "primary_role_per_power": {}, "description_short": "航空发动机主机厂+工业燃机零部件", "key_business_points": "合同负债+85%存货+38%反映订单充足但短期业绩承压", "report_period": "2025Q3", "financials": {"revenue_yi": 229.12, "revenue_yoy_pct": -11.73, "net_profit_yi": 1.08, "net_profit_yoy_pct": -85.13, "gross_margin_pct": null, "market_cap_yi": 1800.0}, "key_orders_milestones": "短期亏损压力大:研发费用+1.55亿减值", "research_meta": {"transmission_directness": "", "evidence_level": "", "tracking_metrics": []}, "sources": []}, {"id": "C07", "ticker": "300034.SZ", "ticker_hk": null, "name": "钢研高纳", "tier": "一般", "country": "中国", "is_listed": true, "power_types": ["gas_turbine"], "segment_ids": [], "primary_role_per_power": {}, "description_short": "高温合金(铸造+粉末盘+母合金)—两机核心材料", "key_business_points": "高温合金面向航发和重燃", "report_period": "2025Q3", "financials": {"revenue_yi": 28.04, "revenue_yoy_pct": 10.69, "net_profit_yi": 1.25, "net_profit_yoy_pct": -46.97, "gross_margin_pct": 24.19, "market_cap_yi": 180.0}, "key_orders_milestones": "军品价格年降+民品占比提升+镍钴涨价", "research_meta": {"transmission_directness": "", "evidence_level": "", "tracking_metrics": []}, "sources": []}, {"id": "C08", "ticker": "688122.SH", "ticker_hk": null, "name": "西部超导", "tier": "一般", "country": "中国", "is_listed": true, "power_types": ["gas_turbine"], "segment_ids": [], "primary_role_per_power": {}, "description_short": "高温合金+超导+钛合金", "key_business_points": "高温合金约30%", "report_period": "2025Q3", "financials": {"revenue_yi": 39.89, "revenue_yoy_pct": 23.3, "net_profit_yi": 6.5, "net_profit_yoy_pct": 7.62, "gross_margin_pct": 37.94, "market_cap_yi": 700.0}, "key_orders_milestones": "应收账款占年报净利润452.35%", "research_meta": {"transmission_directness": "", "evidence_level": "", "tracking_metrics": []}, "sources": []}, {"id": "C09", "ticker": "600399.SH", "ticker_hk": null, "name": "抚顺特钢", "tier": "一般", "country": "中国", "is_listed": true, "power_types": ["gas_turbine"], "segment_ids": [], "primary_role_per_power": {}, "description_short": "高温合金+特种钢", "key_business_points": "两机关键材料主力厂商之一", "report_period": "2025Q3", "financials": {"revenue_yi": 57.5, "revenue_yoy_pct": -10.6, "net_profit_yi": -5.49, "net_profit_yoy_pct": -274.0, "gross_margin_pct": null, "market_cap_yi": 150.0}, "key_orders_milestones": "2025产品均价-10%+;新建项目未认证成本高企", "research_meta": {"transmission_directness": "", "evidence_level": "", "tracking_metrics": []}, "sources": []}, {"id": "C10", "ticker": "300855.SZ", "ticker_hk": null, "name": "图南股份", "tier": "一般", "country": "中国", "is_listed": true, "power_types": ["gas_turbine"], "segment_ids": [], "primary_role_per_power": {}, "description_short": "高温合金精密铸件", "key_business_points": "两机业务短期承压", "report_period": "2025Q3", "financials": {"revenue_yi": 8.59, "revenue_yoy_pct": -20.46, "net_profit_yi": 1.23, "net_profit_yoy_pct": -52.21, "gross_margin_pct": null, "market_cap_yi": 50.0}, "key_orders_milestones": "存货7.50亿(+38.48%)", "research_meta": {"transmission_directness": "", "evidence_level": "", "tracking_metrics": []}, "sources": []}, {"id": "C11", "ticker": "600765.SH", "ticker_hk": null, "name": "中航重机", "tier": "一般", "country": "中国", "is_listed": true, "power_types": ["gas_turbine"], "segment_ids": [], "primary_role_per_power": {}, "description_short": "航空锻件+液压+燃机零部件", "key_business_points": "订单充足但回款压力", "report_period": "2025Q3", "financials": {"revenue_yi": 77.76, "revenue_yoy_pct": -6.59, "net_profit_yi": 6.16, "net_profit_yoy_pct": -39.72, "gross_margin_pct": 28.32, "market_cap_yi": 400.0}, "key_orders_milestones": "应收100.84亿(+14.68%)存货58.32亿(+27.31%)", "research_meta": {"transmission_directness": "", "evidence_level": "", "tracking_metrics": []}, "sources": []}, {"id": "C12", "ticker": "200771.SZ", "ticker_hk": null, "name": "杭汽轮B", "tier": "一般", "country": "中国", "is_listed": true, "power_types": ["gas_turbine"], "segment_ids": [], "primary_role_per_power": {}, "description_short": "工业汽轮机龙头(含余热锅炉配套)", "key_business_points": "联合循环汽轮机与燃机合机组", "report_period": "2025Q3", "financials": {"revenue_yi": 13.78, "revenue_yoy_pct": -16.55, "net_profit_yi": -0.3, "net_profit_yoy_pct": null, "gross_margin_pct": null, "market_cap_yi": 30.0}, "key_orders_milestones": "小幅亏损:订单充足但未及时确收", "research_meta": {"transmission_directness": "", "evidence_level": "", "tracking_metrics": []}, "sources": []}, {"id": "C13", "ticker": "601369.SH", "ticker_hk": null, "name": "陕鼓动力", "tier": "一般", "country": "中国", "is_listed": true, "power_types": ["gas_turbine"], "segment_ids": [], "primary_role_per_power": {}, "description_short": "工业透平+离心压缩机+余能利用", "key_business_points": "间接受益于燃机装机", "report_period": "2025Q3", "financials": {"revenue_yi": 71.86, "revenue_yoy_pct": -1.42, "net_profit_yi": 6.17, "net_profit_yoy_pct": -7.31, "gross_margin_pct": 21.31, "market_cap_yi": 350.0}, "key_orders_milestones": "应收占年报净利润382.06%", "research_meta": {"transmission_directness": "", "evidence_level": "", "tracking_metrics": []}, "sources": []}, {"id": "C14", "ticker": "600027.SH", "ticker_hk": "1071.HK", "name": "华电国际", "tier": "一般", "country": "中国", "is_listed": true, "power_types": ["gas_turbine"], "segment_ids": [], "primary_role_per_power": {}, "description_short": "火电龙头(煤电+气电+新能源)", "key_business_points": "气电装机占比较高的火电运营商之一", "report_period": "2025Q3", "financials": {"revenue_yi": 958.72, "revenue_yoy_pct": -9.72, "net_profit_yi": 64.37, "net_profit_yoy_pct": 15.87, "gross_margin_pct": null, "market_cap_yi": 3500.0}, "key_orders_milestones": "气电利用小时提升+成本控制见效", "research_meta": {"transmission_directness": "", "evidence_level": "", "tracking_metrics": []}, "sources": []}, {"id": "C15", "ticker": "600642.SH", "ticker_hk": null, "name": "申能股份", "tier": "一般", "country": "中国", "is_listed": true, "power_types": ["gas_turbine"], "segment_ids": [], "primary_role_per_power": {}, "description_short": "上海地区综合能源(电+气+油)—气电装机占比高", "key_business_points": "气电占比约40-50%(上海本地)", "report_period": "2025Q3", "financials": {"revenue_yi": 209.32, "revenue_yoy_pct": -6.44, "net_profit_yi": 33.15, "net_profit_yoy_pct": 1.04, "gross_margin_pct": 22.84, "market_cap_yi": 2000.0}, "key_orders_milestones": "新能源占比36.4%;成本端优化", "research_meta": {"transmission_directness": "", "evidence_level": "", "tracking_metrics": []}, "sources": []}, {"id": "C16", "ticker": "000027.SZ", "ticker_hk": null, "name": "深圳能源", "tier": "一般", "country": "中国", "is_listed": true, "power_types": ["gas_turbine"], "segment_ids": [], "primary_role_per_power": {}, "description_short": "深圳本地电力+环保", "key_business_points": "气电占比约30-35%", "report_period": "待补", "financials": {"revenue_yi": null, "revenue_yoy_pct": null, "net_profit_yi": null, "net_profit_yoy_pct": null, "gross_margin_pct": null, "market_cap_yi": 1200.0}, "key_orders_milestones": "—", "research_meta": {"transmission_directness": "", "evidence_level": "", "tracking_metrics": []}, "sources": []}, {"id": "C17", "ticker": "600011.SH", "ticker_hk": null, "name": "华能国际", "tier": "一般", "country": "中国", "is_listed": true, "power_types": ["gas_turbine"], "segment_ids": [], "primary_role_per_power": {}, "description_short": "全国性火电龙头", "key_business_points": "气电装机占比约6-8%", "report_period": "2025Q3", "financials": {"revenue_yi": 1729.75, "revenue_yoy_pct": -6.19, "net_profit_yi": 148.41, "net_profit_yoy_pct": 42.52, "gross_margin_pct": 19.95, "market_cap_yi": 4500.0}, "key_orders_milestones": "燃气电站利用率提升+电价上升(净利+42.52%最强劲)", "research_meta": {"transmission_directness": "", "evidence_level": "", "tracking_metrics": []}, "sources": []}, {"id": "C18", "ticker": "600803.SH", "ticker_hk": null, "name": "新奥股份", "tier": "一般", "country": "中国", "is_listed": true, "power_types": ["gas_turbine"], "segment_ids": [], "primary_role_per_power": {}, "description_short": "天然气全产业链(上游+中游+城燃)", "key_business_points": "天然气销售龙头", "report_period": "2025Q3", "financials": {"revenue_yi": 958.93, "revenue_yoy_pct": -2.92, "net_profit_yi": 34.26, "net_profit_yoy_pct": -1.87, "gross_margin_pct": 14.01, "market_cap_yi": 2500.0}, "key_orders_milestones": "—", "research_meta": {"transmission_directness": "", "evidence_level": "", "tracking_metrics": []}, "sources": []}, {"id": "C19", "ticker": "600256.SH", "ticker_hk": null, "name": "广汇能源", "tier": "一般", "country": "中国", "is_listed": true, "power_types": ["gas_turbine"], "segment_ids": [], "primary_role_per_power": {}, "description_short": "LNG贸易+煤炭+化工", "key_business_points": "LNG业务约30-40%", "report_period": "2025Q3", "financials": {"revenue_yi": 225.3, "revenue_yoy_pct": -14.63, "net_profit_yi": 10.12, "net_profit_yoy_pct": -49.47, "gross_margin_pct": null, "market_cap_yi": 800.0}, "key_orders_milestones": "煤炭天然气油气价格下降", "research_meta": {"transmission_directness": "", "evidence_level": "", "tracking_metrics": []}, "sources": []}, {"id": "C20", "ticker": "601139.SH", "ticker_hk": null, "name": "深圳燃气", "tier": "一般", "country": "中国", "is_listed": true, "power_types": ["gas_turbine"], "segment_ids": [], "primary_role_per_power": {}, "description_short": "城市燃气龙头+LNG业务", "key_business_points": "城燃主业", "report_period": "2025Q3", "financials": {"revenue_yi": 225.28, "revenue_yoy_pct": 8.63, "net_profit_yi": 9.18, "net_profit_yoy_pct": -13.08, "gross_margin_pct": 15.4, "market_cap_yi": 1100.0}, "key_orders_milestones": "应收+30.58%至45.06亿;有息负债+77.39%", "research_meta": {"transmission_directness": "", "evidence_level": "", "tracking_metrics": []}, "sources": []}, {"id": "C21", "ticker": "605090.SH", "ticker_hk": null, "name": "九丰能源", "tier": "一般", "country": "中国", "is_listed": true, "power_types": ["gas_turbine"], "segment_ids": [], "primary_role_per_power": {}, "description_short": "清洁能源(LNG+LPG+能源物流)", "key_business_points": "LNG综合服务", "report_period": "2025Q3", "financials": {"revenue_yi": 156.08, "revenue_yoy_pct": -8.45, "net_profit_yi": 12.41, "net_profit_yoy_pct": -19.13, "gross_margin_pct": null, "market_cap_yi": 300.0}, "key_orders_milestones": "—", "research_meta": {"transmission_directness": "", "evidence_level": "", "tracking_metrics": []}, "sources": []}, {"id": "C22", "ticker": "300442.SZ", "ticker_hk": null, "name": "润泽科技", "tier": "一般", "country": "中国", "is_listed": true, "power_types": [], "segment_ids": [], "primary_role_per_power": {}, "description_short": "大型数据中心运营商", "key_business_points": "AI智算中心+REIT上市", "report_period": "2025Q3", "financials": {"revenue_yi": 39.77, "revenue_yoy_pct": 15.05, "net_profit_yi": 47.04, "net_profit_yoy_pct": 210.74, "gross_margin_pct": null, "market_cap_yi": 600.0}, "key_orders_milestones": "扣非13.53亿(-9.47%);累积交付18栋/61栋储备/32万架机柜;REIT 2025-08上市规模45亿", "research_meta": {"transmission_directness": "", "evidence_level": "", "tracking_metrics": []}, "sources": []}, {"id": "C23", "ticker": "688239.SH", "ticker_hk": null, "name": "航宇科技", "tier": "一般", "country": "中国", "is_listed": true, "power_types": ["gas_turbine"], "segment_ids": [], "primary_role_per_power": {}, "description_short": "高端环锻件（航发+燃机+核电）—两机锻件核心供应商", "key_business_points": "高温合金/钛合金环锻件，IFind 节点同时出现于：高温合金/钛合金/重型燃气轮机", "report_period": "待补", "financials": {"revenue_yi": null, "revenue_yoy_pct": null, "net_profit_yi": null, "net_profit_yoy_pct": null, "gross_margin_pct": null, "market_cap_yi": null}, "key_orders_milestones": "—", "research_meta": {"transmission_directness": "", "evidence_level": "", "tracking_metrics": []}, "sources": [{"type": "IFind 产业链", "url": "燃机产业图谱/补充材料/发电用燃气轮机产业链-IFind.xlsx"}]}, {"id": "C24", "ticker": "002438.SZ", "ticker_hk": null, "name": "江苏神通", "tier": "一般", "country": "中国", "is_listed": true, "power_types": ["gas_turbine"], "segment_ids": [], "primary_role_per_power": {}, "description_short": "工业阀门龙头（核电+燃机+冶金）—核工阀门起家切入燃机配套", "key_business_points": "IFind「燃气轮机」节点直接列示，与东方电气/上海电气/应流并列", "report_period": "待补", "financials": {"revenue_yi": null, "revenue_yoy_pct": null, "net_profit_yi": null, "net_profit_yoy_pct": null, "gross_margin_pct": null, "market_cap_yi": null}, "key_orders_milestones": "—", "research_meta": {"transmission_directness": "", "evidence_level": "", "tracking_metrics": []}, "sources": [{"type": "IFind 产业链", "url": "燃机产业图谱/补充材料/发电用燃气轮机产业链-IFind.xlsx"}]}, {"id": "GE_VERNOVA", "ticker": "GEV.N", "ticker_hk": null, "name": "GE Vernova", "tier": "海外巨头", "country": "美国", "is_listed": true, "power_types": ["gas_turbine"], "segment_ids": ["GT_HJ", "GT_F"], "primary_role_per_power": {"gas_turbine": "整机 OEM"}, "description_short": "全球最大燃气轮机 OEM，HA 级（H 级）技术全球领先", "key_business_points": "2024 从 GE 能源板块拆分独立上市；7HA.03 / 9HA.02 是 AI 数据中心主力机型", "report_period": "待补", "financials": {"revenue_yi": null, "revenue_yoy_pct": null, "net_profit_yi": null, "net_profit_yoy_pct": null, "gross_margin_pct": null, "market_cap_yi": null}, "key_orders_milestones": "—", "research_meta": {"transmission_directness": "", "evidence_level": "", "tracking_metrics": []}, "sources": []}, {"id": "SIEMENS_ENERGY", "ticker": "ENR.DE", "ticker_hk": null, "name": "Siemens Energy", "tier": "海外巨头", "country": "德国", "is_listed": true, "power_types": ["gas_turbine"], "segment_ids": ["GT_HJ", "GT_F"], "primary_role_per_power": {"gas_turbine": "整机 OEM"}, "description_short": "全球第二大燃机 OEM，SGT 系列覆盖 H/F/E 各级", "key_business_points": "SGT-9000HL（H 级）与 GE/MHI 三足鼎立；与上海电气合资 SAS", "report_period": "待补", "financials": {"revenue_yi": null, "revenue_yoy_pct": null, "net_profit_yi": null, "net_profit_yoy_pct": null, "gross_margin_pct": null, "market_cap_yi": null}, "key_orders_milestones": "—", "research_meta": {"transmission_directness": "", "evidence_level": "", "tracking_metrics": []}, "sources": []}, {"id": "MHI", "ticker": "7011.T", "ticker_hk": null, "name": "三菱重工 (MHI)", "tier": "海外巨头", "country": "日本", "is_listed": true, "power_types": ["gas_turbine"], "segment_ids": ["GT_HJ"], "primary_role_per_power": {"gas_turbine": "整机 OEM"}, "description_short": "J 级燃机技术全球领先（M501J / M701J 系列）", "key_business_points": "JAC（J 级 Air-Cooled）/ M501JAC 燃烧温度 1650°C 全球最高；联合循环效率 64%", "report_period": "待补", "financials": {"revenue_yi": null, "revenue_yoy_pct": null, "net_profit_yi": null, "net_profit_yoy_pct": null, "gross_margin_pct": null, "market_cap_yi": null}, "key_orders_milestones": "—", "research_meta": {"transmission_directness": "", "evidence_level": "", "tracking_metrics": []}, "sources": []}, {"id": "CHINA_UNITED_HEAVY_GT", "ticker": null, "ticker_hk": null, "name": "中联重燃", "tier": "战略级未上市", "country": "中国", "is_listed": false, "power_types": ["gas_turbine"], "segment_ids": ["GT_F"], "primary_role_per_power": {"gas_turbine": "整机 OEM 国产化"}, "description_short": "中船工业旗下，国产 F 级 300MW 重型燃机首研单位", "key_business_points": "国产化首站 F 级首机 2024 上海点火（待用户核实日期与机型口径）", "report_period": "未上市", "financials": {"revenue_yi": null, "revenue_yoy_pct": null, "net_profit_yi": null, "net_profit_yoy_pct": null, "gross_margin_pct": null, "market_cap_yi": null}, "key_orders_milestones": "—", "research_meta": {"transmission_directness": "", "evidence_level": "", "tracking_metrics": []}, "sources": []}, {"id": "C25", "ticker": "688231.SH", "ticker_hk": null, "name": "隆达股份", "tier": "一般", "country": "中国", "is_listed": true, "power_types": ["gas_turbine"], "segment_ids": [], "primary_role_per_power": {}, "description_short": "高温合金（74.6%）+ 涡轮叶片 + 钛合金—燃机/航发关键材料", "key_business_points": "IFind 高频共现节点：高温合金/涡轮叶片/钛合金", "report_period": "待补", "financials": {"revenue_yi": null, "revenue_yoy_pct": null, "net_profit_yi": null, "net_profit_yoy_pct": null, "gross_margin_pct": null, "market_cap_yi": null}, "key_orders_milestones": "—", "research_meta": {"transmission_directness": "", "evidence_level": "", "tracking_metrics": []}, "sources": [{"type": "IFind 产业链", "url": "燃机产业图谱/补充材料/发电用燃气轮机产业链-IFind.xlsx"}]}, {"id": "C26", "ticker": "688563.SH", "ticker_hk": null, "name": "航材股份", "tier": "一般", "country": "中国", "is_listed": true, "power_types": ["gas_turbine"], "segment_ids": [], "primary_role_per_power": {}, "description_short": "高温合金 + 涡轮叶片—中航工业旗下航空材料平台", "key_business_points": "IFind 高频共现：高温合金/涡轮叶片", "report_period": "待补", "financials": {"revenue_yi": null, "revenue_yoy_pct": null, "net_profit_yi": null, "net_profit_yoy_pct": null, "gross_margin_pct": null, "market_cap_yi": null}, "key_orders_milestones": "—", "research_meta": {"transmission_directness": "", "evidence_level": "", "tracking_metrics": []}, "sources": [{"type": "IFind 产业链", "url": "燃机产业图谱/补充材料/发电用燃气轮机产业链-IFind.xlsx"}]}, {"id": "C27", "ticker": "605123.SH", "ticker_hk": null, "name": "派克新材", "tier": "一般", "country": "中国", "is_listed": true, "power_types": ["gas_turbine"], "segment_ids": [], "primary_role_per_power": {}, "description_short": "环锻件—涡轮 / 航发结构件", "key_business_points": "IFind「燃气轮机及其零部件」涡轮节点", "report_period": "待补", "financials": {"revenue_yi": null, "revenue_yoy_pct": null, "net_profit_yi": null, "net_profit_yoy_pct": null, "gross_margin_pct": null, "market_cap_yi": null}, "key_orders_milestones": "—", "research_meta": {"transmission_directness": "", "evidence_level": "", "tracking_metrics": []}, "sources": [{"type": "IFind 产业链", "url": "燃机产业图谱/补充材料/燃气轮机及其零部件产业链-IFind.xlsx"}]}, {"id": "C28", "ticker": "600482.SH", "ticker_hk": null, "name": "中国动力", "tier": "核心深度", "country": "中国", "is_listed": true, "power_types": ["gas_turbine", "reciprocating", "diesel"], "segment_ids": [], "primary_role_per_power": {"diesel": "整机 OEM", "reciprocating": "整机 OEM", "gas_turbine": "整机+辅机"}, "description_short": "中船工业旗下大型燃机/船舶柴油+燃气往复机国家队", "key_business_points": "IFind「燃气轮机」「柴油发动机」「数据中心备用电源」三节点同现", "report_period": "待补", "financials": {"revenue_yi": null, "revenue_yoy_pct": null, "net_profit_yi": null, "net_profit_yoy_pct": null, "gross_margin_pct": null, "market_cap_yi": null}, "key_orders_milestones": "—", "research_meta": {"transmission_directness": "", "evidence_level": "", "tracking_metrics": []}, "sources": [{"type": "IFind 产业链", "url": "燃机产业图谱/补充材料/发电用燃气轮机产业链-IFind.xlsx"}]}, {"id": "C29", "ticker": "600391.SH", "ticker_hk": null, "name": "航发科技", "tier": "一般", "country": "中国", "is_listed": true, "power_types": ["gas_turbine"], "segment_ids": [], "primary_role_per_power": {}, "description_short": "航发零部件—轴承 / 机匣 / 主轴等转动件", "key_business_points": "IFind「轴承」「机匣」节点", "report_period": "待补", "financials": {"revenue_yi": null, "revenue_yoy_pct": null, "net_profit_yi": null, "net_profit_yoy_pct": null, "gross_margin_pct": null, "market_cap_yi": null}, "key_orders_milestones": "—", "research_meta": {"transmission_directness": "", "evidence_level": "", "tracking_metrics": []}, "sources": [{"type": "IFind 产业链", "url": "燃机产业图谱/补充材料/燃气轮机及其零部件产业链-IFind.xlsx"}]}, {"id": "C30", "ticker": "600862.SH", "ticker_hk": null, "name": "中航高科", "tier": "一般", "country": "中国", "is_listed": true, "power_types": ["gas_turbine"], "segment_ids": [], "primary_role_per_power": {}, "description_short": "复合材料—碳纤维预浸料 / CMC 陶瓷基复合材料", "key_business_points": "IFind 复合材料节点高频，热端结构件应用扩大", "report_period": "待补", "financials": {"revenue_yi": null, "revenue_yoy_pct": null, "net_profit_yi": null, "net_profit_yoy_pct": null, "gross_margin_pct": null, "market_cap_yi": null}, "key_orders_milestones": "—", "research_meta": {"transmission_directness": "", "evidence_level": "", "tracking_metrics": []}, "sources": [{"type": "IFind 产业链", "url": "燃机产业图谱/补充材料/发电用燃气轮机产业链-IFind.xlsx"}]}, {"id": "C31", "ticker": "300408.SZ", "ticker_hk": null, "name": "三环集团", "tier": "核心深度", "country": "中国", "is_listed": true, "power_types": ["sofc"], "segment_ids": [], "primary_role_per_power": {"sofc": "陶瓷电解质材料"}, "description_short": "电子陶瓷龙头—SOFC 陶瓷电解质（YSZ）核心材料供应商", "key_business_points": "中国 SOFC 上游材料端代表，配套大连化物所/华清京昆系统集成", "report_period": "待补", "financials": {"revenue_yi": null, "revenue_yoy_pct": null, "net_profit_yi": null, "net_profit_yoy_pct": null, "gross_margin_pct": null, "market_cap_yi": null}, "key_orders_milestones": "—", "research_meta": {"transmission_directness": "", "evidence_level": "", "tracking_metrics": []}, "sources": [{"type": "IFind 产业链", "url": "燃机产业图谱/补充材料/数据中心电源产业链-IFind.xlsx"}]}, {"id": "CAT", "ticker": "CAT.N", "ticker_hk": null, "name": "Caterpillar", "tier": "海外巨头", "country": "美国", "is_listed": true, "power_types": ["reciprocating", "diesel"], "segment_ids": [], "primary_role_per_power": {"reciprocating": "整机 OEM", "diesel": "整机 OEM"}, "description_short": "全球最大柴油+燃气往复机 OEM，G3500/G3600 + C175/3500 系列", "key_business_points": "xAI Colossus 主供；Microsoft/NVIDIA Monarch 2GW BTM；产能扩张 125%", "report_period": "待补", "financials": {"revenue_yi": null, "revenue_yoy_pct": null, "net_profit_yi": null, "net_profit_yoy_pct": null, "gross_margin_pct": null, "market_cap_yi": null}, "key_orders_milestones": "—", "research_meta": {"transmission_directness": "", "evidence_level": "", "tracking_metrics": []}, "sources": []}, {"id": "INNIO", "ticker": null, "ticker_hk": null, "name": "INNIO (Jenbacher)", "tier": "海外巨头", "country": "奥地利", "is_listed": false, "power_types": ["reciprocating"], "segment_ids": [], "primary_role_per_power": {"reciprocating": "整机 OEM"}, "description_short": "燃气往复机 OEM（Jenbacher Type 6/9 至 ~10MW）", "key_business_points": "VoltaGrid 2.3GW 历史最大订单（92 组 power pack × 25MW）", "report_period": "未上市", "financials": {"revenue_yi": null, "revenue_yoy_pct": null, "net_profit_yi": null, "net_profit_yoy_pct": null, "gross_margin_pct": null, "market_cap_yi": null}, "key_orders_milestones": "—", "research_meta": {"transmission_directness": "", "evidence_level": "", "tracking_metrics": []}, "sources": []}, {"id": "ROLLS_ROYCE_MTU", "ticker": "RR.L", "ticker_hk": null, "name": "Rolls-Royce mtu", "tier": "海外巨头", "country": "英国/德国", "is_listed": true, "power_types": ["reciprocating", "diesel"], "segment_ids": [], "primary_role_per_power": {"reciprocating": "整机 OEM", "diesel": "整机 OEM"}, "description_short": "mtu Series 4000 燃气/柴油往复机—Roll-Royce 旗下", "key_business_points": "L64 快启版 45 秒满载（2026 推出）", "report_period": "待补", "financials": {"revenue_yi": null, "revenue_yoy_pct": null, "net_profit_yi": null, "net_profit_yoy_pct": null, "gross_margin_pct": null, "market_cap_yi": null}, "key_orders_milestones": "—", "research_meta": {"transmission_directness": "", "evidence_level": "", "tracking_metrics": []}, "sources": []}, {"id": "WARTSILA", "ticker": "WRT1V.HE", "ticker_hk": null, "name": "Wärtsilä", "tier": "海外巨头", "country": "芬兰", "is_listed": true, "power_types": ["reciprocating"], "segment_ids": [], "primary_role_per_power": {"reciprocating": "整机 OEM"}, "description_short": "Wärtsilä 31SG 高效燃气往复机（效率 52%+，单机 ~12MW）", "key_business_points": "效率冠军，偏船舶/电力项目", "report_period": "待补", "financials": {"revenue_yi": null, "revenue_yoy_pct": null, "net_profit_yi": null, "net_profit_yoy_pct": null, "gross_margin_pct": null, "market_cap_yi": null}, "key_orders_milestones": "—", "research_meta": {"transmission_directness": "", "evidence_level": "", "tracking_metrics": []}, "sources": []}, {"id": "CUMMINS", "ticker": "CMI.N", "ticker_hk": null, "name": "Cummins", "tier": "海外巨头", "country": "美国", "is_listed": true, "power_types": ["reciprocating", "diesel"], "segment_ids": [], "primary_role_per_power": {"reciprocating": "整机 OEM", "diesel": "整机 OEM"}, "description_short": "柴油 QSK95/QSK78 + 燃气 HSK78G—传统数据中心备用主力", "key_business_points": "全球柴发份额第二，双线布局柴油+燃气", "report_period": "待补", "financials": {"revenue_yi": null, "revenue_yoy_pct": null, "net_profit_yi": null, "net_profit_yoy_pct": null, "gross_margin_pct": null, "market_cap_yi": null}, "key_orders_milestones": "—", "research_meta": {"transmission_directness": "", "evidence_level": "", "tracking_metrics": []}, "sources": []}, {"id": "BLOOM_ENERGY", "ticker": "BE.N", "ticker_hk": null, "name": "Bloom Energy", "tier": "海外巨头", "country": "美国", "is_listed": true, "power_types": ["sofc"], "segment_ids": [], "primary_role_per_power": {"sofc": "整机 OEM (唯一 GW 级商业化)"}, "description_short": "全球唯一 GW 级商业化 SOFC 厂商，Bloom Energy Server 单台 300kW", "key_business_points": "Oracle 2.8GW + Brookfield $5B + AEP $2.7B；积压订单 ~$200 亿；2026E 产能 2GW/年", "report_period": "待补", "financials": {"revenue_yi": null, "revenue_yoy_pct": null, "net_profit_yi": null, "net_profit_yoy_pct": null, "gross_margin_pct": null, "market_cap_yi": null}, "key_orders_milestones": "—", "research_meta": {"transmission_directness": "", "evidence_level": "", "tracking_metrics": []}, "sources": [{"type": "新闻", "url": "https://www.datacenterdynamics.com/en/news/oracle-expands-fuel-cell-supply-deal-with-bloom-energy-to-28gw/"}]}, {"id": "DOOSAN_FUEL_CELL", "ticker": "336260.KS", "ticker_hk": null, "name": "Doosan Fuel Cell", "tier": "海外巨头", "country": "韩国", "is_listed": true, "power_types": ["sofc"], "segment_ids": [], "primary_role_per_power": {"sofc": "整机 OEM"}, "description_short": "PAFC + SOFC 双路线，韩国国内部署为主", "key_business_points": "少量数据中心试点，规模远小于 Bloom Energy", "report_period": "待补", "financials": {"revenue_yi": null, "revenue_yoy_pct": null, "net_profit_yi": null, "net_profit_yoy_pct": null, "gross_margin_pct": null, "market_cap_yi": null}, "key_orders_milestones": "—", "research_meta": {"transmission_directness": "", "evidence_level": "", "tracking_metrics": []}, "sources": []}, {"id": "CERES_POWER", "ticker": "CWR.L", "ticker_hk": null, "name": "Ceres Power", "tier": "海外巨头", "country": "英国", "is_listed": true, "power_types": ["sofc"], "segment_ids": [], "primary_role_per_power": {"sofc": "电堆技术授权"}, "description_short": "SteelCell 电堆技术授权（授权 Bosch / Doosan 等）", "key_business_points": "技术输出商业模式，未量产整机", "report_period": "待补", "financials": {"revenue_yi": null, "revenue_yoy_pct": null, "net_profit_yi": null, "net_profit_yoy_pct": null, "gross_margin_pct": null, "market_cap_yi": null}, "key_orders_milestones": "—", "research_meta": {"transmission_directness": "", "evidence_level": "", "tracking_metrics": []}, "sources": []}, {"id": "REHLKO", "ticker": null, "ticker_hk": null, "name": "Rehlko (原 Kohler Energy)", "tier": "海外巨头", "country": "美国", "is_listed": false, "power_types": ["diesel"], "segment_ids": [], "primary_role_per_power": {"diesel": "整机 OEM"}, "description_short": "潍柴 2023 年收购 Kohler 能源业务后更名 Rehlko，KD 系列 ~3.25MW", "key_business_points": "北美渠道+品牌；与 C01 潍柴动力一体化协同", "report_period": "未独立上市", "financials": {"revenue_yi": null, "revenue_yoy_pct": null, "net_profit_yi": null, "net_profit_yoy_pct": null, "gross_margin_pct": null, "market_cap_yi": null}, "key_orders_milestones": "—", "research_meta": {"transmission_directness": "", "evidence_level": "", "tracking_metrics": []}, "sources": []}, {"id": "YUCHAI", "ticker": "CYD.N", "ticker_hk": null, "name": "玉柴国际", "tier": "海外巨头", "country": "中国", "is_listed": true, "power_types": ["diesel"], "segment_ids": [], "primary_role_per_power": {"diesel": "整机 OEM"}, "description_short": "YC12VC 系列柴油发电机—国内+东南亚市场主力", "key_business_points": "单机 ~2.2MW，性价比定位", "report_period": "待补", "financials": {"revenue_yi": null, "revenue_yoy_pct": null, "net_profit_yi": null, "net_profit_yoy_pct": null, "gross_margin_pct": null, "market_cap_yi": null}, "key_orders_milestones": "—", "research_meta": {"transmission_directness": "", "evidence_level": "", "tracking_metrics": []}, "sources": []}],
+  dataPoints: [{"id": "D001", "category": "全球电力", "metric_name": "全球数据中心用电量", "value": 415.0, "unit": "TWh", "time_point": "2024", "source_org": "IEA", "source_url": "https://www.iea.org/reports/electricity-2024", "confidence": "高", "chapter_use": "ch3"}, {"id": "D002", "category": "全球电力", "metric_name": "全球数据中心用电量预测", "value": 945.0, "unit": "TWh", "time_point": "2030E", "source_org": "IEA", "source_url": "https://www.iea.org/reports/electricity-2024", "confidence": "中", "chapter_use": "ch3"}, {"id": "D003", "category": "全球电力", "metric_name": "数据中心占全球用电比重", "value": 1.5, "unit": "%", "time_point": "2024", "source_org": "IEA", "source_url": "同上", "confidence": "高", "chapter_use": "ch3"}, {"id": "D004", "category": "全球电力", "metric_name": "数据中心占全球用电比重预测", "value": 3.0, "unit": "%", "time_point": "2030E", "source_org": "IEA", "source_url": "同上", "confidence": "中", "chapter_use": "ch3"}, {"id": "D005", "category": "美国电力", "metric_name": "美国数据中心2030负荷预测下限", "value": 70.0, "unit": "GW", "time_point": "2030E", "source_org": "Wood Mackenzie", "source_url": "待补URL", "confidence": "中", "chapter_use": "ch3"}, {"id": "D006", "category": "美国电力", "metric_name": "美国数据中心2030负荷预测上限", "value": 120.0, "unit": "GW", "time_point": "2030E", "source_org": "Enverus/451", "source_url": "待补URL", "confidence": "中", "chapter_use": "ch3"}, {"id": "D007", "category": "美国电力", "metric_name": "PJM 2025/26容量拍卖出清价", "value": 269.92, "unit": "$/MW-day", "time_point": "2024Q3", "source_org": "PJM Monitoring Analytics", "source_url": "https://www.monitoringanalytics.com", "confidence": "高", "chapter_use": "ch3"}, {"id": "D008", "category": "美国电力", "metric_name": "PJM容量拍卖价同比增幅", "value": 800.0, "unit": "%", "time_point": "2024", "source_org": "PJM", "source_url": "同上", "confidence": "高", "chapter_use": "ch3"}, {"id": "D009", "category": "全球燃机", "metric_name": "2024全球重燃订单", "value": 60.0, "unit": "GW", "time_point": "2024", "source_org": "Wood Mackenzie/Mitsubishi管理层", "source_url": "待补URL", "confidence": "中", "chapter_use": "ch4"}, {"id": "D010", "category": "全球燃机", "metric_name": "三巨头订单交付周期", "value": "5-7", "unit": "年", "time_point": "2025", "source_org": "行业口径", "source_url": "待补URL", "confidence": "中", "chapter_use": "ch4"}, {"id": "D011", "category": "全球燃机", "metric_name": "重燃单价涨幅(vs 2023)", "value": 49.0, "unit": "%", "time_point": "2025", "source_org": "BloombergNEF", "source_url": "待补URL", "confidence": "中", "chapter_use": "ch4"}, {"id": "D012", "category": "全球燃机", "metric_name": "GE Vernova 2025Q4订单", "value": 22.2, "unit": "亿美元", "time_point": "2025Q4", "source_org": "公司季报", "source_url": "待补URL", "confidence": "高", "chapter_use": "ch4"}, {"id": "D013", "category": "全球燃机", "metric_name": "GE Vernova 2025全年订单", "value": 59.3, "unit": "亿美元", "time_point": "2025", "source_org": "公司季报", "source_url": "待补URL", "confidence": "高", "chapter_use": "ch4"}, {"id": "D014", "category": "全球燃机", "metric_name": "GE Vernova重燃积压订单", "value": 83.0, "unit": "GW", "time_point": "2025", "source_org": "公司披露", "source_url": "待补URL", "confidence": "中", "chapter_use": "ch4"}, {"id": "D015", "category": "中国电力", "metric_name": "中国燃气装机容量", "value": 1.26, "unit": "亿千瓦", "time_point": "2023", "source_org": "中电联", "source_url": "待补URL", "confidence": "高", "chapter_use": "ch5"}, {"id": "D016", "category": "中国电力", "metric_name": "中国燃气装机占比", "value": 4.3, "unit": "%", "time_point": "2023", "source_org": "中电联", "source_url": "待补URL", "confidence": "高", "chapter_use": "ch5"}, {"id": "D017", "category": "中国电力", "metric_name": "中国燃气装机占比预测", "value": 5.0, "unit": "%", "time_point": "2025E", "source_org": "中电联", "source_url": "待补URL", "confidence": "中", "chapter_use": "ch5"}, {"id": "D018", "category": "中国电力", "metric_name": "中国数据中心用电量", "value": 140.0, "unit": "TWh", "time_point": "2024", "source_org": "S&P Global/信通院", "source_url": "待补URL", "confidence": "中", "chapter_use": "ch5"}, {"id": "D019", "category": "中国电力", "metric_name": "中国数据中心用电量预测", "value": 400.0, "unit": "TWh", "time_point": "2030E", "source_org": "政府预测/信通院", "source_url": "待补URL", "confidence": "中", "chapter_use": "ch5"}, {"id": "D020", "category": "中国电力", "metric_name": "东数西算算力总规模", "value": 215.5, "unit": "EFLOPS", "time_point": "2025Q1", "source_org": "国家数据局", "source_url": "待补URL", "confidence": "高", "chapter_use": "ch5"}, {"id": "D021", "category": "中国电力", "metric_name": "东数西算智算占比", "value": 80.8, "unit": "%", "time_point": "2025Q1", "source_org": "国家数据局", "source_url": "待补URL", "confidence": "高", "chapter_use": "ch5"}, {"id": "D022", "category": "价格", "metric_name": "Henry Hub 2024年均价", "value": 2.19, "unit": "美元/MMBtu", "time_point": "2024", "source_org": "EIA", "source_url": "https://www.eia.gov/naturalgas/", "confidence": "高", "chapter_use": "ch5"}, {"id": "D023", "category": "价格", "metric_name": "Henry Hub 2025预测均价", "value": "3.00-4.02", "unit": "美元/MMBtu", "time_point": "2025E", "source_org": "EIA STEO", "source_url": "待补URL", "confidence": "中", "chapter_use": "ch5"}, {"id": "D024", "category": "价格", "metric_name": "Henry Hub 2026预测均价", "value": 4.88, "unit": "美元/MMBtu", "time_point": "2026E", "source_org": "EIA STEO", "source_url": "待补URL", "confidence": "中", "chapter_use": "ch5"}, {"id": "D025", "category": "燃机效率", "metric_name": "H级重燃热效率", "value": "60+", "unit": "%", "time_point": "2025", "source_org": "GE/Siemens技术参数", "source_url": "待补URL", "confidence": "高", "chapter_use": "ch2"}, {"id": "D026", "category": "燃机效率", "metric_name": "J级重燃热效率", "value": "63+", "unit": "%", "time_point": "2025", "source_org": "MHI技术参数", "source_url": "待补URL", "confidence": "高", "chapter_use": "ch2"}, {"id": "D027", "category": "燃机效率", "metric_name": "H级单机容量", "value": "400-600", "unit": "MW", "time_point": "2025", "source_org": "技术参数", "source_url": "待补URL", "confidence": "高", "chapter_use": "ch2"}, {"id": "D028", "category": "燃机价格", "metric_name": "H级单机FOB价", "value": "800-1200", "unit": "$/kW", "time_point": "2024", "source_org": "行业口径", "source_url": "待补URL", "confidence": "中", "chapter_use": "ch2"}, {"id": "D029", "category": "应流股份", "metric_name": "2024Q3订单同比", "value": 103.0, "unit": "%", "time_point": "2024Q3", "source_org": "应流公告", "source_url": "待补URL", "confidence": "高", "chapter_use": "ch6"}, {"id": "D030", "category": "应流股份", "metric_name": "2024Q3在手订单", "value": 8.0, "unit": "亿元", "time_point": "2024Q3", "source_org": "应流公告", "source_url": "待补URL", "confidence": "高", "chapter_use": "ch6"}, {"id": "D031", "category": "三菱重工", "metric_name": "产能扩张目标", "value": "2年内翻倍", "unit": "—", "time_point": "2024", "source_org": "MHI CEO表述", "source_url": "待补URL", "confidence": "中", "chapter_use": "ch4"}, {"id": "D032", "category": "数据中心", "metric_name": "xAI Colossus一期容量", "value": 250.0, "unit": "MW", "time_point": "2024", "source_org": "公开披露", "source_url": "待补URL", "confidence": "高", "chapter_use": "ch3"}, {"id": "D033", "category": "数据中心", "metric_name": "xAI Colossus扩展目标", "value": 1.2, "unit": "GW", "time_point": "2025", "source_org": "公开披露", "source_url": "待补URL", "confidence": "高", "chapter_use": "ch3"}, {"id": "D034", "category": "数据中心", "metric_name": "Meta Hyperion目标容量", "value": 5.0, "unit": "GW", "time_point": "2025", "source_org": "公开披露", "source_url": "待补URL", "confidence": "高", "chapter_use": "ch3"}, {"id": "D035", "category": "数据中心", "metric_name": "Chevron-Engine No.1联盟容量", "value": 4.0, "unit": "GW", "time_point": "2025", "source_org": "公开公告", "source_url": "待补URL", "confidence": "高", "chapter_use": "ch4"}, {"id": "D036", "category": "中国能源", "metric_name": "中国煤电占总装机", "value": "40-50", "unit": "%", "time_point": "2024", "source_org": "国家能源局", "source_url": "待补URL", "confidence": "高", "chapter_use": "ch5"}, {"id": "D037", "category": "中国能源", "metric_name": "中国LNG进口依存度", "value": 40.0, "unit": "%", "time_point": "2024", "source_org": "海关总署/行业研究", "source_url": "待补URL", "confidence": "中", "chapter_use": "ch5"}, {"id": "D038", "category": "美国核电", "metric_name": "Vogtle 3/4商运", "value": 2024.0, "unit": "年", "time_point": "2024", "source_org": "Southern Company", "source_url": "待补URL", "confidence": "高", "chapter_use": "ch3"}, {"id": "D039", "category": "美国核电", "metric_name": "AP1000新议数量", "value": 10.0, "unit": "台", "time_point": "2025", "source_org": "Westinghouse", "source_url": "待补URL", "confidence": "中", "chapter_use": "ch3"}, {"id": "D040", "category": "美国核电", "metric_name": "SMR商用预计时间", "value": "2028-2030", "unit": "年", "time_point": "—", "source_org": "行业预测", "source_url": "待补URL", "confidence": "中", "chapter_use": "ch3"}],
+};
+const allValueChains = {"gas_turbine": {"power_type": "gas_turbine", "name": "燃气轮机", "demand_side": {"name": "AI 数据中心需求", "kpi_data_point_ids": ["D001", "D005", "D009", "D011"]}, "center": {"id": "GT_OEM", "name": "燃气轮机整机 OEM", "value_share_pct": "40-45", "description": "全球三巨头 GE/Siemens/MHI 垄断 H/J 级 95% 份额；F 级国产化突破在路上；中国 G50/G15 中小自主已商业化", "subnodes": [{"id": "GT_HJ", "name": "H/J 级（GW 级首选）", "description": "60-63% 联合循环效率，AI 数据中心 GW 级园区主基荷", "performance_specs": {"single_unit_mw": "400-600", "ccgt_efficiency_pct": "60-63", "lead_time_years": "5-7（产能排到 2029-2032）"}, "key_products": ["GE 7HA.03（430MW, 50Hz）", "GE 9HA.02（571MW, 50Hz）", "Siemens SGT-9000HL（H 级）", "MHI M501JAC（J 级，1650°C 全球最高）"], "case_studies": ["Meta Hyperion 7.5GW（10 座 CCGT）", "Chevron-Engine No.1 4GW 联盟", "Brookfield-Bloom 联盟（AI 数据中心专项）"], "company_ids": ["GE_VERNOVA", "SIEMENS_ENERGY", "MHI"]}, {"id": "GT_F", "name": "F 级（300MW 主流，国产化关键）", "description": "F 级是国产化首站；与 H/J 级单机功率相近，效率略低但成本低", "performance_specs": {"single_unit_mw": "200-340", "ccgt_efficiency_pct": "55-58", "lead_time_years": "3-5"}, "key_products": ["GE 9F.05（340MW）", "Siemens SGT-2000E", "国产 F 级 300MW（中联重燃，中船工业旗下）", "东方电气 G50"], "case_studies": ["国产 F 级首机 2024 上海点火", "东方电气 G50 出口哈萨克斯坦（2025-08）"], "company_ids": ["C02", "C03", "C04", "CHINA_UNITED_HEAVY_GT"]}, {"id": "GT_GS", "name": "G50/G15 中小自主", "description": "10-50MW 中小型机组，分布式发电场景，国产已商业化", "performance_specs": {"single_unit_mw": "10-50", "ccgt_efficiency_pct": "45-50"}, "key_products": ["上海电气 G15", "东方电气 G50", "中船工业 R0110（中型自主重燃）"], "company_ids": ["C02", "C03"]}]}, "upstream": [{"id": "U_MATERIAL", "level": 1, "name": "战略材料", "value_share_pct": "8-12", "china_participation": "●●●●○", "description": "高温合金/钛合金/复合材料/涂层——中国战略主战场，IFind 节点首要分支", "children": [{"id": "U_MAT_SUPER", "level": 2, "name": "高温合金（镍/钴基）", "description": "镍基/钴基/定向凝固，两机最核心材料", "key_tech": ["镍基母合金", "钴基合金", "定向凝固"], "company_ids": ["C07", "C08", "C09", "C10", "C23"]}, {"id": "U_MAT_TI", "level": 2, "name": "钛合金", "description": "α/α+β/β 型，压气机叶片关键材料", "company_ids": ["C08", "C23"]}, {"id": "U_MAT_COMPOSITE", "level": 2, "name": "复合材料", "description": "陶瓷基（CMC）/碳碳复合材料，热端结构件应用扩大"}, {"id": "U_MAT_COATING", "level": 2, "name": "涂层材料", "description": "热障涂层（TBC）/抗氧化/耐磨"}]}, {"id": "U_HOT", "level": 1, "name": "热端零部件", "value_share_pct": "25-30", "china_participation": "●●●●○", "description": "叶片/盘/燃烧室等高温合金部件，中国主战场", "children": [{"id": "U_HOT_BLADE", "level": 2, "name": "叶片（动叶/静叶）", "share_in_segment_pct": 40, "china_share_pct": 15, "description": "高温合金叶片是燃机最高价值零部件", "key_tech": ["单晶高温合金", "真空精铸", "TBC 涂层", "冷却孔加工"], "company_ids": ["C05", "C07", "C10", "GE_VERNOVA", "SIEMENS_ENERGY"], "children": [{"id": "U_HOT_BLADE_NI", "level": 3, "name": "镍基高温合金", "company_ids": ["C07", "C08"]}, {"id": "U_HOT_BLADE_PRECAST", "level": 3, "name": "真空精铸"}]}, {"id": "U_HOT_DISK", "level": 2, "name": "盘（涡轮盘/压气机盘）", "company_ids": ["C07", "C10", "C11"]}, {"id": "U_HOT_CHAMBER", "level": 2, "name": "燃烧室", "company_ids": ["C05"]}, {"id": "U_HOT_ROTOR", "level": 2, "name": "转子", "company_ids": ["C11"]}, {"id": "U_HOT_FORGING", "level": 2, "name": "锻件", "company_ids": ["C11", "C23"]}]}, {"id": "U_BOP", "level": 1, "name": "辅机 BOP", "value_share_pct": "15-20", "china_participation": "●●●●○", "description": "余热锅炉、汽轮机、泵阀等系统集成配套", "children": [{"id": "U_BOP_HRSG", "level": 2, "name": "余热锅炉 HRSG", "company_ids": ["C12"]}, {"id": "U_BOP_ST", "level": 2, "name": "汽轮机", "description": "联合循环必备", "company_ids": ["C12", "C02", "SIEMENS_ENERGY"]}, {"id": "U_BOP_PUMP", "level": 2, "name": "泵阀", "company_ids": ["C24", "C13"]}]}, {"id": "U_CTRL", "level": 1, "name": "控制系统", "value_share_pct": "5-8", "china_participation": "●●○○○", "description": "DCS/SIS/HMI 等数字化控制", "children": [{"id": "U_CTRL_DCS", "level": 2, "name": "DCS 分布式控制"}, {"id": "U_CTRL_SIS", "level": 2, "name": "SIS 安全联锁"}]}], "downstream": [{"id": "D_EPC", "level": 1, "name": "EPC 总包", "value_share_pct": "10-15", "china_participation": "●●●●●", "description": "工程设计 + 设备采购 + 施工总包", "children": [{"id": "D_EPC_DC", "level": 2, "name": "数据中心 EPC", "description": "AI 数据中心园区燃机总包", "children": [{"id": "D_EPC_DC_HYPER", "level": 3, "name": "Hyperscaler 自建", "description": "Meta / Microsoft / Google 等自建项目"}, {"id": "D_EPC_DC_COLO", "level": 3, "name": "Colocation", "description": "Equinix / Digital Realty 等"}, {"id": "D_EPC_DC_3RD", "level": 3, "name": "第三方 IDC", "description": "润泽 / 世纪互联 等"}]}, {"id": "D_EPC_INDUSTRIAL", "level": 2, "name": "工业园区 EPC"}, {"id": "D_EPC_POWER", "level": 2, "name": "电厂 EPC", "company_ids": ["C02", "C03"]}]}, {"id": "D_LTSA", "level": 1, "name": "运维 LTSA", "value_share_pct": "*整机价 50-70%/20年", "china_participation": "●●●○○", "description": "20 年长协维护，价值占 OEM 价 50-70%", "children": [{"id": "D_LTSA_LONG", "level": 2, "name": "长协维护", "company_ids": ["GE_VERNOVA", "SIEMENS_ENERGY", "MHI"]}, {"id": "D_LTSA_SPARE", "level": 2, "name": "备件供应"}, {"id": "D_LTSA_DIGITAL", "level": 2, "name": "数字化运维"}]}]}, "reciprocating": {"power_type": "reciprocating", "name": "燃气往复机", "demand_side": {"name": "AI 数据中心 BTM 主电源（速度为王）", "kpi_data_point_ids": ["D001", "D005", "D009"]}, "center": {"id": "REC_OEM", "name": "燃气往复机整机 OEM", "value_share_pct": "40-50", "description": "全球 7-10 家有竞争力玩家，AI 时代'快速部署+灵活扩展'匹配超大云厂商'先上线再扩容'策略；中国潍柴正切入", "subnodes": [{"id": "REC_CAT", "name": "Caterpillar G3500/G3600", "description": "全球柴发+燃气双线第一；xAI Colossus + Microsoft Monarch 主供", "performance_specs": {"single_unit_mw": "~4.3（G3600 系列）", "efficiency_pct": "40-44（简单循环）", "startup_seconds": "7（冷启动到满载）"}, "key_products": ["G3500（~3MW，标准型）", "G3600（~4.3MW，大缸径）"], "case_studies": ["xAI Colossus 1.2GW（孟菲斯，从 250MW 扩展）", "Microsoft/NVIDIA Monarch Compute 2GW（西弗吉尼亚 BTM）", "产能扩张 125% 应对 AI 需求"], "company_ids": ["CAT"]}, {"id": "REC_INNIO", "name": "INNIO Jenbacher Type 6/9", "description": "奥地利 OEM，Jenbacher 系列高功率密度", "performance_specs": {"single_unit_mw": "~10（Type 9）", "efficiency_pct": "47-49"}, "key_products": ["Jenbacher Type 6（~3MW）", "Jenbacher Type 9（~10MW）"], "case_studies": ["VoltaGrid 2.3GW 历史最大单（92 组 power pack × 25MW）"], "company_ids": ["INNIO"]}, {"id": "REC_OTHERS", "name": "Wärtsilä / mtu / Cummins / MAN", "description": "Wärtsilä 效率冠军；mtu L64 45 秒快启；Cummins 双线布局", "performance_specs": {"single_unit_mw": "2.8-12", "efficiency_pct": "42-52（Wärtsilä 31SG）"}, "key_products": ["Wärtsilä 31SG（~12MW，效率 52%+）", "Rolls-Royce mtu Series 4000（2.8MW，L64 快启 45 秒）", "Cummins HSK78G（~4.5MW）", "MAN 35/44G TS（~4.4MW）"], "case_studies": ["Rolls-Royce 2026 推出 mtu L64 快启版", "Wärtsilä 偏船舶/电力大项目"], "company_ids": ["WARTSILA", "ROLLS_ROYCE_MTU", "CUMMINS"]}, {"id": "REC_WEICHAI", "name": "潍柴博杜安 M55（中国旗舰）", "description": "中国进入数据中心 BTM 主电源的关键产品；自研 WEC 燃气发动机在路上", "performance_specs": {"single_unit_mw": "4.25（M55 全球最大）", "efficiency_pct": "42-45"}, "key_products": ["博杜安 M55（4.25MW 全球最大）", "博杜安 M33（中等功率）", "WEC 系列大缸径燃气机（自研中）"], "case_studies": ["2025H1 数据中心销售 +491%", "北美数据中心 $1 亿大单（Rehlko 渠道）", "中国移动 2000kW 订单市占率 40%"], "company_ids": ["C01"]}]}, "upstream": [{"id": "U_REC_ENGINE", "level": 1, "name": "发动机本体", "value_share_pct": "40-50", "china_participation": "●●●●○", "description": "缸径>200mm 大缸径高速燃气发动机，全球 7-10 家", "children": [{"id": "U_REC_CYL", "level": 2, "name": "缸体/缸盖", "company_ids": ["C01", "C28"]}, {"id": "U_REC_PISTON", "level": 2, "name": "活塞/连杆/曲轴", "description": "锻件高强材料", "company_ids": ["C27", "C11"]}, {"id": "U_REC_FUEL", "level": 2, "name": "燃料喷射系统", "description": "电控喷射、高压共轨"}]}, {"id": "U_REC_GEN", "level": 1, "name": "发电机端", "value_share_pct": "15-20", "china_participation": "●●●●●", "description": "交流同步发电机+励磁系统", "children": [{"id": "U_REC_GEN_SYNC", "level": 2, "name": "同步发电机", "company_ids": ["C03"]}, {"id": "U_REC_GEN_EXC", "level": 2, "name": "励磁系统"}]}, {"id": "U_REC_CTRL", "level": 1, "name": "控制+并机", "value_share_pct": "10-15", "china_participation": "●●●○○", "description": "ECU + 并机管理 + 远程监控", "children": [{"id": "U_REC_CTRL_ECU", "level": 2, "name": "发动机 ECU"}, {"id": "U_REC_CTRL_PARALLEL", "level": 2, "name": "并机/微电网控制"}]}, {"id": "U_REC_BOP", "level": 1, "name": "辅机集成", "value_share_pct": "10-15", "china_participation": "●●●●○", "description": "余热回收、排放后处理、冷却", "children": [{"id": "U_REC_BOP_HEX", "level": 2, "name": "余热回收"}, {"id": "U_REC_BOP_SCR", "level": 2, "name": "SCR 脱硝"}]}], "downstream": [{"id": "D_REC_DC", "level": 1, "name": "AI 数据中心 BTM", "value_share_pct": "10-15", "china_participation": "●●○○○", "description": "BTM 主电源 / 调峰，10-500MW 项目主流", "children": [{"id": "D_REC_DC_HYPER", "level": 2, "name": "Hyperscaler 自建", "description": "Microsoft / Meta / Google / xAI / Oracle 等"}, {"id": "D_REC_DC_BTM", "level": 2, "name": "BTM 集成商", "description": "VoltaGrid / Hyliion 等专业 BTM 平台商"}, {"id": "D_REC_DC_COLO", "level": 2, "name": "Colocation"}]}, {"id": "D_REC_OG", "level": 1, "name": "油气伴生气", "value_share_pct": "*", "china_participation": "●●●○○", "description": "油气田伴生气发电、管道增压"}, {"id": "D_REC_DG", "level": 1, "name": "分布式能源", "value_share_pct": "*", "china_participation": "●●●●○", "description": "工业园区 CCHP、热电联供", "children": [{"id": "D_REC_DG_CCHP", "level": 2, "name": "热电冷三联供"}, {"id": "D_REC_DG_GRID", "level": 2, "name": "微电网调峰"}]}]}, "sofc": {"power_type": "sofc", "name": "SOFC 固体氧化物燃料电池", "demand_side": {"name": "AI 数据中心高效低排主电源", "kpi_data_point_ids": ["D001", "D005"]}, "center": {"id": "SOFC_OEM", "name": "SOFC 整机/系统", "value_share_pct": "100", "description": "全球商业化规模供应商唯一是 Bloom Energy；中长期看技术路线已被超大客户认可，2025-2026 是 S 曲线拐点", "subnodes": [{"id": "SOFC_BLOOM", "name": "Bloom Energy（唯一 GW 级）", "description": "美股 NYSE:BE，2025 累计装机 >2GW；积压订单 ~$200 亿", "performance_specs": {"single_server_kw": "300（Bloom Energy Server）", "efficiency_pct": "60（CHP 综合 85-90）", "deploy_days": "55（Oracle 商运用时）", "density_mw_per_acre": "100（vs 燃机 50）"}, "key_products": ["Bloom Energy Server 300kW", "Brookfield 联合开发 AI 专项产品（2026 推出）"], "case_studies": ["Oracle 累计 2.8GW 燃料电池供应", "AEP $27 亿合约 100MW", "Brookfield $50 亿战略投资 AI 数据中心", "2025-10-16 股价 1 年涨 1000%（Fortune 报道）", "2025-11 产能从 1GW 翻倍至 2GW（投资 ~$1 亿）"], "company_ids": ["BLOOM_ENERGY"]}, {"id": "SOFC_DOOSAN", "name": "Doosan / Bosch / Mitsubishi / Ceres", "description": "韩/德/日系小规模；多基于 Ceres SteelCell 技术授权", "performance_specs": {"single_unit_kw": "10-300（多型号）"}, "key_products": ["Doosan PAFC + SOFC 双路线", "Bosch 基于 Ceres 的工商业系统（2024 起小批量）", "Mitsubishi Power SOFC-GT 混合（试验阶段）", "Ceres SteelCell 电堆（授权 Bosch / Doosan）"], "case_studies": ["Doosan 韩国国内部署为主", "Bosch 工商业分布式场景", "京瓷 ENE-FARM 家用市场（不涉数据中心）"], "company_ids": ["DOOSAN_FUEL_CELL", "CERES_POWER"]}, {"id": "SOFC_CN", "name": "中国（萌芽期，差距 8-10 年）", "description": "技术导入期，商业化示范项目极少；上游材料端有切入机会", "performance_specs": {"single_unit_kw": "100（首套，2025-10）"}, "key_products": ["国内首套单体 100kW SOFC（大连化物所，2025-10）", "潮州三环 / 三环集团 陶瓷电解质材料", "苏州华清京昆 小功率系统集成"], "case_studies": ["中科院大连化物所基础研究（首套 100kW 级）", "三环集团（C31）SOFC 陶瓷电解质材料供应", "短期内不构成对 Bloom 竞争威胁，中长期值得跟踪"], "company_ids": ["C31"]}]}, "upstream": [{"id": "U_SOFC_STACK", "level": 1, "name": "电堆（核心）", "value_share_pct": "40-50", "china_participation": "●○○○○", "description": "陶瓷电解质 + 阳极 + 阴极 + 连接体/密封——全链条壁垒", "children": [{"id": "U_SOFC_ANODE", "level": 2, "name": "阳极 (Ni-YSZ)", "description": "镍-氧化钇稳定氧化锆"}, {"id": "U_SOFC_ELEC", "level": 2, "name": "电解质 (YSZ)", "description": "5-20μm 极薄陶瓷膜，无缺陷", "company_ids": ["C31"]}, {"id": "U_SOFC_CATHODE", "level": 2, "name": "阴极 (LSCF)", "description": "钙钛矿型复合材料"}, {"id": "U_SOFC_SEAL", "level": 2, "name": "连接体/密封", "description": "耐高温合金 + 玻璃密封"}]}, {"id": "U_SOFC_HEX", "level": 1, "name": "热交换系统", "value_share_pct": "10-15", "china_participation": "●●●○○", "description": "高温（700-1000°C）热回收"}, {"id": "U_SOFC_INV", "level": 1, "name": "电力电子/逆变器", "value_share_pct": "10", "china_participation": "●●●●○", "description": "DC→AC 转换 + 并网"}, {"id": "U_SOFC_FUEL", "level": 1, "name": "燃料处理", "value_share_pct": "10", "china_participation": "●●●○○", "description": "天然气重整、脱硫"}, {"id": "U_SOFC_BOP", "level": 1, "name": "系统集成 BOP", "value_share_pct": "15-20", "china_participation": "●●○○○", "description": "整机封装 + 控制 + 监控"}], "downstream": [{"id": "D_SOFC_DC", "level": 1, "name": "AI 数据中心 BTM 主电源", "value_share_pct": "*", "china_participation": "●○○○○", "description": "Bloom 已锁定 Oracle 2.8GW + AEP 100MW + Brookfield $5B", "children": [{"id": "D_SOFC_DC_ORACLE", "level": 2, "name": "Oracle Cloud", "description": "2.8GW 累计承诺"}, {"id": "D_SOFC_DC_HYPER", "level": 2, "name": "其他 Hyperscaler", "description": "Microsoft / Google 跟进试点"}, {"id": "D_SOFC_DC_AEP", "level": 2, "name": "AEP 等公用事业", "description": "$2.7 亿合约 100MW"}]}, {"id": "D_SOFC_DIST", "level": 1, "name": "工商业分布式", "value_share_pct": "*", "china_participation": "●●○○○", "description": "数据中心外的传统应用：医院/校园/便利店等关键负荷"}]}, "diesel": {"power_type": "diesel", "name": "柴油发电机", "demand_side": {"name": "AI 数据中心 N+1/2N 冗余备用电源", "kpi_data_point_ids": ["D001", "D005"]}, "center": {"id": "DIESEL_OEM", "name": "柴油发电机组整机", "value_share_pct": "—", "description": "数据中心'最后防线'，刚需不变随规模线性增长；大缸径化是核心趋势；潍柴 4250kW 全球最大", "subnodes": [{"id": "DIESEL_GLOBAL", "name": "海外三巨头（CAT / Cummins / mtu）", "description": "全球柴发市场前三家，技术成熟 100+ 年，覆盖 Hyperscaler 高端市场", "performance_specs": {"single_unit_mw": "3.5-4（CAT C175 ~4MW，Cummins QSK95 ~3.5MW）", "startup_seconds": "8-15", "lead_time_months": "6-12（紧张状态）"}, "key_products": ["Caterpillar C175 / 3500 系列（~4MW 全球第一份额）", "Cummins QSK95 / QSK78（~3.5MW，全球第二）", "Rolls-Royce mtu Series 4000（~3.6MW，欧洲+亚太主力）"], "case_studies": ["全球数据中心 N+1 / 2N 标配", "CAT 增产 125% 仍供不应求", "Cummins 双线布局柴油+燃气"], "company_ids": ["CAT", "CUMMINS", "ROLLS_ROYCE_MTU"]}, {"id": "DIESEL_WEICHAI", "name": "潍柴 + Rehlko + 博杜安 M55（中国突破）", "description": "潍柴 2023 收购 Kohler 能源（更名 Rehlko），获北美渠道；M55 全球最大功率", "performance_specs": {"single_unit_mw": "4.25（M55 全球最大）", "price_discount_pct": "15-25（vs CAT）", "lead_advantage_months": "3-6（短于海外）"}, "key_products": ["博杜安 M55（4.25MW，全球已量产最大）", "博杜安 M33（中等功率）", "Rehlko KD 系列（北美渠道）"], "case_studies": ["2024-12 发布 20M55（4250kW）", "2024 全年 M 系列大缸径销售 7700+ 台", "数据中心销售 900+ 台（+300% yoy）", "2025H1 数据中心 +491%", "北美 $1 亿大单"], "company_ids": ["C01", "REHLKO"]}, {"id": "DIESEL_CN_OTHER", "name": "中国其他玩家", "description": "国内+东南亚为主，IFind 高频但单机功率较小", "performance_specs": {"single_unit_mw": "0.8-2.2"}, "key_products": ["玉柴 YC12VC（~2.2MW）", "中国动力大缸径柴油（C28）", "苏常柴 A（92.87% 营收占比）", "新柴股份（89.52% 营收占比）", "潍柴重机（45.25% 营收占比）"], "case_studies": ["国内+东南亚市场主力", "性价比定位"], "company_ids": ["C28", "YUCHAI"]}]}, "upstream": [{"id": "U_DIESEL_ENGINE", "level": 1, "name": "柴油发动机本体", "value_share_pct": "40-50", "china_participation": "●●●●○", "description": "缸径 >170mm 大缸径柴油发动机—核心壁垒", "children": [{"id": "U_DIESEL_ENG_CORE", "level": 2, "name": "缸体/活塞/曲轴", "company_ids": ["C01", "C28"]}, {"id": "U_DIESEL_ENG_FUEL", "level": 2, "name": "高压共轨喷射", "description": "电控喷射 + 高压共轨"}]}, {"id": "U_DIESEL_GEN", "level": 1, "name": "发电机端", "value_share_pct": "15-20", "china_participation": "●●●●●", "description": "交流同步发电机 + 励磁", "children": [{"id": "U_DIESEL_GEN_SYNC", "level": 2, "name": "同步发电机", "company_ids": ["C03"]}, {"id": "U_DIESEL_GEN_EXC", "level": 2, "name": "励磁/电磁组件"}]}, {"id": "U_DIESEL_CTRL", "level": 1, "name": "控制系统/ATS", "value_share_pct": "10-15", "china_participation": "●●●○○", "description": "自动转换开关 + 远程监控 + 8-15 秒快启", "children": [{"id": "U_DIESEL_CTRL_ATS", "level": 2, "name": "ATS 自动转换"}, {"id": "U_DIESEL_CTRL_PLC", "level": 2, "name": "PLC + HMI"}]}, {"id": "U_DIESEL_AUX", "level": 1, "name": "冷却+排放+封装", "value_share_pct": "10", "china_participation": "●●●●○", "description": "散热 + DPF/SCR + 集装箱封装", "children": [{"id": "U_DIESEL_AUX_COOL", "level": 2, "name": "冷却系统"}, {"id": "U_DIESEL_AUX_DPF", "level": 2, "name": "DPF/SCR 后处理"}]}], "downstream": [{"id": "D_DIESEL_DC", "level": 1, "name": "AI 数据中心备用电源", "value_share_pct": "*", "china_participation": "●●○○○", "description": "Tier III N+1 / Tier IV 2N 冗余；100MW DC 配 100-200MW 柴发", "children": [{"id": "D_DIESEL_DC_HYPER", "level": 2, "name": "Hyperscaler 自建"}, {"id": "D_DIESEL_DC_COLO", "level": 2, "name": "Colocation"}, {"id": "D_DIESEL_DC_3RD", "level": 2, "name": "第三方 IDC"}]}, {"id": "D_DIESEL_INDUSTRIAL", "level": 1, "name": "工业应急/其他", "value_share_pct": "*", "china_participation": "●●●●○", "description": "医院 / 通信基站 / 矿山 / 工地等", "children": [{"id": "D_DIESEL_HOSP", "level": 2, "name": "医院应急"}, {"id": "D_DIESEL_TELECOM", "level": 2, "name": "通信基站"}, {"id": "D_DIESEL_BUILD", "level": 2, "name": "建筑/矿山"}]}]}};
+const valueChain = allValueChains.diesel;
+
+// ===== init =====
+initMindMap({
+  stageEl: document.getElementById("mindmap-stage"),
+  upstreamEl: document.getElementById("upstream-tree"),
+  downstreamEl: document.getElementById("downstream-tree"),
+  centerEl: document.getElementById("center-block"),
+  panelEl: document.getElementById("company-panel"),
+  valueChain,
+  companies: data.companies,
+  allValueChains,
+  colors: { center: '#F59E0B', up: '#3B82F6', down: '#94A3B8' },
+});
+
+renderDemandBar(
+  document.getElementById("demand-kpi-chips"),
+  valueChain.demand_side?.kpi_data_point_ids || [],
+  data.dataPoints
+);
+</script>
+</body>
+</html>
